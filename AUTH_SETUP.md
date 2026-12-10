@@ -1,27 +1,50 @@
 # Daigaku account authentication setup
 
-Daigaku uses Supabase Auth for email/password accounts. The browser receives only the Supabase project URL and publishable (or legacy anon) key; never add a service-role or secret key to frontend code.
+Daigaku uses Supabase Auth for email/password accounts. The browser receives only the Supabase project URL and publishable key. Never add a Supabase service-role key or secret key to frontend code.
 
-## Required Vercel environment variables
+## Daigaku Supabase project
 
-Add these to the linked Daigaku Vercel project for Preview and Production:
+- **Project:** Daigaku
+- **Project reference:** `bccihpnyhitkumdhzjwi`
+- **Region:** Mumbai (`ap-south-1`)
+- **Project URL:** https://bccihpnyhitkumdhzjwi.supabase.co
+- **Dashboard:** https://supabase.com/dashboard/project/bccihpnyhitkumdhzjwi
 
-- `DAIGAKU_SUPABASE_URL`: the Supabase project URL.
-- `DAIGAKU_SUPABASE_PUBLISHABLE_KEY`: the project's publishable key. The legacy anon key is also accepted as `DAIGAKU_SUPABASE_ANON_KEY`.
+The project URL and publishable key are already configured as encrypted environment variables in the linked Vercel project for Production, Preview and Development.
 
-Redeploy the preview after adding them.
+## Vercel environment variables
 
-## Supabase Auth settings
+- `DAIGAKU_SUPABASE_URL`: the Daigaku Supabase project URL.
+- `DAIGAKU_SUPABASE_PUBLISHABLE_KEY`: the project's publishable key.
 
-In the Supabase dashboard:
+The runtime config endpoint exposes only these two public client values. It does not expose a service-role key.
 
-1. Enable Email as an authentication provider.
-2. Set the Site URL to the Daigaku production URL.
-3. Add the production URL and the Vercel preview domain(s) to the allowed redirect URLs.
-4. Configure email confirmation and the email templates before allowing public signups.
+## Finish the Supabase Auth URL configuration
 
-The application uses email/password sign-up, sign-in, confirmation redirects and local-session sign-out. Supabase stores the browser auth session and refreshes it automatically.
+Open [Daigaku Auth URL Configuration](https://supabase.com/dashboard/project/bccihpnyhitkumdhzjwi/auth/url-configuration) and set:
 
-## Important data boundary
+**Site URL**
 
-Authentication is not the same as cloud workspace storage. The current Daigaku records still live in browser localStorage. Signing in does not upload, sync, or back up academic records to Supabase. Before enabling cross-device sync, add user-owned tables, row-level security policies, and a tested migration/import path. Do not expose a service-role key in the browser.
+```
+https://daigaku-ecru.vercel.app
+```
+
+**Additional Redirect URLs**
+
+Add these entries:
+
+```
+https://daigaku-ecru.vercel.app/**
+https://daigaku-git-feat-monochrome-navigation-auth-b8a640-hitesh-5236.vercel.app/**
+http://localhost:8000/**
+```
+
+The second entry is the current Vercel preview branch alias. If the preview domain changes, add the new preview URL here before testing email confirmation from that preview.
+
+Then open [Authentication Providers](https://supabase.com/dashboard/project/bccihpnyhitkumdhzjwi/auth/providers), make sure Email is enabled, and review the email-confirmation requirement and email templates. Email confirmation is recommended for public signups.
+
+## What works and what remains separate
+
+The app implements email/password sign-up, sign-in, confirmation redirects and sign-out. Supabase persists the browser auth session and refreshes it automatically.
+
+Authentication is not cloud workspace storage. Daigaku's academic, planner and tracker records still live in browser localStorage. Signing in does not upload, sync or back up those records to Supabase. Before enabling cross-device sync, add user-owned tables, row-level security policies and a tested migration/import path. Do not expose a service-role key in the browser.
