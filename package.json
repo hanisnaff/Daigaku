@@ -1,0 +1,19 @@
+{
+  "name": "daigaku",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A personal student workspace for academics, semester planning, focused study and custom trackers.",
+  "scripts": {
+    "test": "node tests/smoke.test.cjs",
+    "check:syntax": "node --check js/app.js && node --check sw.js"
+  },
+  "keywords": [
+    "student-dashboard",
+    "student-planner",
+    "academic-tracker",
+    "study-planner",
+    "pwa",
+    "vanilla-javascript"
+  ],
+  "homepage": "https://daigaku-ecru.vercel.app"
+}

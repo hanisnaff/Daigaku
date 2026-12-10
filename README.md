@@ -1,42 +1,78 @@
 # Daigaku
 
-Daigaku is a lightweight student dashboard for keeping track of subjects, attendance, grades, and semester records.
+**A personal workspace for student life.**
 
-## Features
+Daigaku brings your academic records, semester planning, study resources and personal trackers into one focused dashboard. It is designed to make everyday student organisation clearer without turning it into another noisy productivity app.
 
-- Add, edit, and remove subjects
-- Search subjects by name without changing semester totals or exports
-- Track classes attended and total classes
-- Calculate overall attendance using total classes, not an average of subject percentages
-- Record grades and group subjects by semester
-- Export subject records as CSV for backup or spreadsheet use
-- Import Daigaku CSV backups up to 1 MB / 5,000 rows; append valid new subjects and skip duplicate or invalid rows
-- Prevent duplicate subject names within the same semester
-- Validate legacy or malformed stored records and safely escape subject text
-- Keep existing records compatible when the app is updated
+<p align="center">
+  <a href="https://daigaku-ecru.vercel.app/"><strong>Open the live app</strong></a>
+  ·
+  <a href="https://github.com/hanisnaff/Daigaku">Source code</a>
+</p>
+
+## What you can do
+
+- **Overview** — see your current semester, GPA estimate, attendance, open tasks and study streak at a glance.
+- **Academics & semesters** — organise subjects, marks, credits and attendance.
+- **Planner** — keep track of classes, deadlines and tasks.
+- **Study library** — keep revision resources connected to your subjects.
+- **Insights** — review progress and opt in to personal habit insights.
+- **Personal space & custom trackers** — record routines and build trackers around the information that matters to you.
+- **Workspace backup** — export and import your workspace data.
+- **Installable, offline-friendly app shell** — use the PWA shell and keep your workspace data in the current browser.
+
+## Live app
+
+**Production:** https://daigaku-ecru.vercel.app/
+
+The live app is the Vercel deployment connected to this repository. Preview deployments are created for feature branches and pull requests; they are not the production URL.
+
+## Tech
+
+- HTML, CSS and vanilla JavaScript
+- Browser `localStorage` for workspace data
+- Service worker and web app manifest for the PWA shell
+- Supabase Auth integration (requires project configuration; see [AUTH_SETUP.md](AUTH_SETUP.md))
+
+No frontend framework or build step is required for the current app.
 
 ## Run locally
 
-This is a static HTML, CSS, and JavaScript project. You can open `index.html` directly in a browser, or serve the repository with any static file server.
-
-For example:
+You need Node.js for the automated checks. To run the static app locally, use any local HTTP server from the repository root. For example:
 
 ```bash
-npx serve .
+python -m http.server 8000
 ```
 
-Then open the local URL printed by the server.
+Then open http://localhost:8000.
 
-## Data and privacy
-
-Current subject records are stored in the browser's `localStorage` on the device and browser where they were entered. There is no account system or cloud sync in this version. Clearing site data or changing browsers can remove or hide those records, so use **Export CSV** to keep a backup and **Import CSV** to restore it in the same or another browser. Browser localStorage is not encrypted; avoid entering sensitive personal identifiers or using the app in an untrusted shared browser profile. The Vercel deployment also applies baseline browser security headers for content-type handling, referrer policy, framing, and unused device permissions.
+Opening `index.html` directly with a `file://` URL is not recommended because service workers and some browser features require HTTP or HTTPS.
 
 ## Checks
 
-Run the smoke tests with:
+Run the smoke tests and JavaScript syntax checks:
 
 ```bash
-node --check js/app.js
-node --test tests/*.test.mjs
+npm test
+npm run check:syntax
 ```
-\n## Links\n\n- Live application: https://daigaku-ecru.vercel.app/\n- Source repository: https://github.com/hanisnaff/Daigaku\n- Developer portfolio: https://hitesh-jogeshwari-portfolio.vercel.app/\n
+
+GitHub Actions runs these checks for pull requests and pushes to the configured branches.
+
+## Data, privacy and account status
+
+- Workspace records currently live in the browser where they were created. Clearing browser storage or changing devices can make those records unavailable, so export backups regularly.
+- Signing in does **not** currently sync academic or planner data across devices.
+- Supabase email/password authentication is implemented but remains disabled until the Daigaku Supabase project and the required Vercel environment variables are configured. Follow [AUTH_SETUP.md](AUTH_SETUP.md).
+- Do not put a Supabase service-role key or other server secret in browser code.
+
+## Project status
+
+Daigaku is under active development. Some areas are still evolving; the live app and the repository README describe the current implementation, not a promise that every planned feature is already available.
+
+## Links
+
+- **Live app:** https://daigaku-ecru.vercel.app/
+- **Repository:** https://github.com/hanisnaff/Daigaku
+- **Issues & bug reports:** https://github.com/hanisnaff/Daigaku/issues
+- **Pull requests:** https://github.com/hanisnaff/Daigaku/pulls
