@@ -41,13 +41,14 @@ create table if not exists public.semesters (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  unique (id, user_id),
   check (start_date is null or end_date is null or end_date >= start_date)
 );
 
 create table if not exists public.subjects (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
-  semester_id uuid not null references public.semesters(id) on delete cascade,
+  semester_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(name) between 1 and 120),
   code text,
@@ -60,6 +61,8 @@ create table if not exists public.subjects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (semester_id, user_id) references public.semesters(id, user_id) on delete cascade,
+  unique (id, workspace_id, user_id),
   check (attendance_attended <= attendance_total),
   check ((marks_obtained is null and marks_total is null) or (marks_obtained >= 0 and marks_total > 0 and marks_obtained <= marks_total))
 );
@@ -68,7 +71,7 @@ create table if not exists public.planner_tasks (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
-  subject_id uuid references public.subjects(id) on delete set null,
+  subject_id uuid,
   title text not null check (char_length(title) between 1 and 180),
   description text not null default '',
   due_at timestamptz,
@@ -77,7 +80,8 @@ create table if not exists public.planner_tasks (
   completed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (subject_id, workspace_id, user_id) references public.subjects(id, workspace_id, user_id) on delete set null (subject_id)
 );
 
 create table if not exists public.planner_events (
@@ -99,7 +103,7 @@ create table if not exists public.study_resources (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
-  subject_id uuid references public.subjects(id) on delete set null,
+  subject_id uuid,
   title text not null check (char_length(title) between 1 and 180),
   resource_type text not null default 'link' check (resource_type in ('link','file','note','video','book','other')),
   url text,
@@ -108,6 +112,7 @@ create table if not exists public.study_resources (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (subject_id, workspace_id, user_id) references public.subjects(id, workspace_id, user_id) on delete set null (subject_id),
   check (url is null or char_length(url) <= 2048)
 );
 
@@ -115,12 +120,13 @@ create table if not exists public.study_sessions (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
-  subject_id uuid references public.subjects(id) on delete set null,
+  subject_id uuid,
   started_at timestamptz not null default now(),
   duration_minutes integer not null check (duration_minutes between 1 and 1440),
   notes text not null default '',
   created_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (subject_id, workspace_id, user_id) references public.subjects(id, workspace_id, user_id) on delete set null (subject_id)
 );
 
 create table if not exists public.habits (
@@ -132,7 +138,8 @@ create table if not exists public.habits (
   target_per_week integer not null default 7 check (target_per_week between 1 and 7),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  unique (id, workspace_id, user_id)
 );
 
 create table if not exists public.habit_logs (
@@ -144,6 +151,7 @@ create table if not exists public.habit_logs (
   completed boolean not null default true,
   created_at timestamptz not null default now(),
   foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (habit_id, workspace_id, user_id) references public.habits(id, workspace_id, user_id) on delete cascade,
   unique (habit_id, logged_on)
 );
 
@@ -156,7 +164,8 @@ create table if not exists public.custom_trackers (
   schema jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  unique (id, workspace_id, user_id)
 );
 
 create table if not exists public.tracker_entries (
@@ -168,23 +177,26 @@ create table if not exists public.tracker_entries (
   values jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (tracker_id, workspace_id, user_id) references public.custom_trackers(id, workspace_id, user_id) on delete cascade
 );
 
 create table if not exists public.flashcard_decks (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
-  subject_id uuid references public.subjects(id) on delete set null,
+  subject_id uuid,
   title text not null check (char_length(title) between 1 and 140),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade
+  foreign key (workspace_id, user_id) references public.workspaces(id, user_id) on delete cascade,
+  foreign key (subject_id, workspace_id, user_id) references public.subjects(id, workspace_id, user_id) on delete set null (subject_id),
+  unique (id, user_id)
 );
 
 create table if not exists public.flashcards (
   id uuid primary key default gen_random_uuid(),
-  deck_id uuid not null references public.flashcard_decks(id) on delete cascade,
+  deck_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   front text not null check (char_length(front) between 1 and 4000),
   back text not null check (char_length(back) between 1 and 8000),
@@ -193,7 +205,8 @@ create table if not exists public.flashcards (
   ease_factor numeric(4,2) not null default 2.5 check (ease_factor between 1.3 and 3.0),
   repetitions integer not null default 0 check (repetitions >= 0),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  foreign key (deck_id, user_id) references public.flashcard_decks(id, user_id) on delete cascade
 );
 
 create index if not exists semesters_workspace_idx on public.semesters(user_id, workspace_id);
