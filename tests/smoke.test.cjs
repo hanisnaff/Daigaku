@@ -94,4 +94,14 @@ assert.ok(app.includes('function openTutorial()'), 'First-time guided tour must 
 assert.ok(app.includes('tutorialComplete:false'), 'First-time tutorial completion must be persisted');
 assert.ok(css.includes('Daigaku monochrome visual system'), 'Theme must use the monochrome design system');
 assert.ok(html.includes('Sign in / sign up'), 'Account entry point must be visible');
-console.log('Monochrome, account and onboarding checks passed.');
+assert.ok(app.includes("subjects:[],tasks:[],resources:[],habits:[],trackers:[],events:[]"), 'A new workspace must start with no seeded student records');
+assert.ok(app.includes("profile:{name:'',institution:'',program:'',term:''}"), 'A new workspace must not contain a preset student profile');
+assert.ok(app.includes("function openWorkspaceSetup()"), 'Users must be able to create their own workspace');
+assert.ok(app.includes("id=\\"workspaceSetupForm\\""), 'Workspace setup must save user-provided profile and semester details');
+assert.ok(app.includes("const guidedSteps=["), 'Feature walkthrough must be a guided visual sequence');
+assert.ok(app.includes("guided-tour-focus") && css.includes(".guided-tour-card"), 'Guided walkthrough must visually spotlight app features');
+assert.ok(!app.includes("tutorialMarkup") && !app.includes("tutorialSteps"), 'The old text-only tutorial must be removed');
+assert.ok(!app.includes("demo-banner") && !app.includes("reset-demo"), 'Demo banners and demo reset controls must be removed');
+assert.ok(html.includes('id="taskNavCount">0'), 'Navigation must not display a fabricated task count');
+assert.ok(worker.includes("daigaku-shell-v7"), 'Service worker cache must refresh for the new onboarding experience');
+console.log('Monochrome, account, empty-workspace and guided-tour checks passed.');
