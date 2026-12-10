@@ -13,3 +13,5 @@
 
 .legacy-import-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;padding:17px 19px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.legacy-import-banner b{font-size:12px}.legacy-import-banner p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.6}.legacy-import-banner small{display:block;margin-top:7px;color:var(--muted);font-size:10px}.legacy-import-banner .button{flex:0 0 auto;min-height:40px;font-size:10px}
 @media(max-width:680px){.legacy-import-banner{align-items:stretch;flex-direction:column}.legacy-import-banner .button{width:100%}}
+
+.subject-record-main{flex:1;min-width:100px}.subject-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.subject-actions .small-action{padding:6px 7px;font-size:9px}
