@@ -59,3 +59,23 @@ body.dark .button.primary,body.dark .hero-panel .button.primary,body.dark .nav-l
 body.dark .mobile-bottom-nav{background:rgba(27,27,27,.96)}
 
 .auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;background:#fff;color:#222;border:1px solid #d8d8d8}.auth-google:before{content:"G";font-weight:700;font-size:16px;color:#444}.auth-google:hover{background:#f4f4f4}.auth-google:disabled{opacity:.5;cursor:not-allowed}
+
+/* Empty-first workspace and visual feature walkthrough */
+.workspace-empty{max-width:680px;margin:42px auto 80px;padding:clamp(28px,6vw,58px);text-align:center;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.workspace-empty-mark{width:62px;height:62px;display:grid;place-items:center;margin:0 auto 25px;border-radius:18px;background:var(--ink);color:#fff;font:800 25px var(--font-display);letter-spacing:-2px}
+.workspace-empty .eyebrow{margin-bottom:12px}
+.workspace-empty h2{font:750 clamp(26px,5vw,38px)/1.1 var(--font-display);letter-spacing:-1.5px;margin:0}
+.workspace-empty>p:not(.eyebrow){max-width:430px;margin:13px auto 24px;color:var(--ink-soft);font-size:13px;line-height:1.7}
+.workspace-empty .text-link{display:block;margin:15px auto 0}
+.guided-tour{position:fixed;inset:0;z-index:150;pointer-events:none}
+.guided-tour-focus{position:relative!important;z-index:151!important;outline:2px solid var(--ink)!important;outline-offset:5px!important;box-shadow:0 0 0 9999px rgba(18,18,18,.48)!important;border-radius:12px!important}
+.guided-tour-card{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100vw - 28px));padding:17px 18px 15px;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.22);pointer-events:auto}
+.guided-tour-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
+.guided-tour-top button{width:28px;height:28px;border:0;border-radius:8px;background:var(--surface-soft);font-size:20px;line-height:1}
+.guided-tour-progress{height:3px;margin:9px 0 13px;border-radius:4px;background:var(--line);overflow:hidden}
+.guided-tour-progress span{display:block;height:100%;background:var(--ink);transition:width .2s ease}
+.guided-tour-card h2{margin:0;font:750 19px/1.2 var(--font-display);letter-spacing:-.5px}
+.guided-tour-card p{margin:5px 0 14px;color:var(--ink-soft);font-size:12px;line-height:1.5}
+.guided-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guided-tour-actions>div{display:flex;gap:7px}
+@media(max-width:640px){.workspace-empty{margin:18px auto 40px;padding:30px 20px}.guided-tour-card{bottom:max(12px,env(safe-area-inset-bottom));padding:14px}.guided-tour-focus{scroll-margin:90px}}

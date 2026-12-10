@@ -2,7 +2,7 @@
 
 **A personal workspace for student life.**
 
-Daigaku brings your academic records, semester planning, study resources and personal trackers into one focused dashboard. It is designed to make everyday student organisation clearer without turning it into another noisy productivity app.
+Daigaku starts as a blank student workspace. Create your own profile and semester, then add only the subjects, attendance, deadlines, study resources and personal trackers you choose. No sample records or pre-filled student data.
 
 <p align="center">
   <a href="https://daigaku-ecru.vercel.app/"><strong>Open the live app</strong></a>
@@ -12,14 +12,14 @@ Daigaku brings your academic records, semester planning, study resources and per
 
 ## What you can do
 
-- **Overview** — see your current semester, GPA estimate, attendance, open tasks and study streak at a glance.
+- **Overview** — see summaries generated only from records you have entered.
 - **Academics & semesters** — organise subjects, marks, credits and attendance.
 - **Planner** — keep track of classes, deadlines and tasks.
 - **Study library** — keep revision resources connected to your subjects.
 - **Insights** — review progress and opt in to personal habit insights.
 - **Personal space & custom trackers** — record routines and build trackers around the information that matters to you.
 - **Workspace backup** — export and import your workspace data.
-- **Installable, offline-friendly app shell** — use the PWA shell and keep your workspace data in the current browser.
+- **Visual feature walkthrough** — follow an interactive, highlighted tour of the actual app navigation and features.
 
 ## Live app
 
