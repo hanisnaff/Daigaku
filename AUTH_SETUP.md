@@ -48,3 +48,7 @@ Then open [Authentication Providers](https://supabase.com/dashboard/project/bcci
 The app implements email/password sign-up, sign-in, confirmation redirects and sign-out. Supabase persists the browser auth session and refreshes it automatically.
 
 Authentication is not cloud workspace storage. Daigaku's academic, planner and tracker records still live in browser localStorage. Signing in does not upload, sync or back up those records to Supabase. Before enabling cross-device sync, add user-owned tables, row-level security policies and a tested migration/import path. Do not expose a service-role key in the browser.
+
+## Google sign-in
+
+Daigaku includes a **Continue with Google** button using Supabase OAuth. To enable it, open [Supabase Google provider settings](https://supabase.com/dashboard/project/bccihpnyhitkumdhzjwi/auth/providers), enable Google, and supply a Google OAuth Web client ID and client secret from your Google Cloud OAuth credentials. In Google Cloud, add the Supabase callback URL shown on that provider settings page as an authorised redirect URI. In Supabase Auth URL Configuration, keep the Daigaku production and preview URLs in the redirect allowlist. Do not put the Google client secret in frontend code or Vercel browser variables; enter it only in the Supabase provider configuration.
