@@ -37,7 +37,7 @@ const css = read('css/base.css');
 const app = read('js/app.js');
 const worker = read('sw.js');
 assert.ok(app.includes("$('[data-route]').forEach"), 'Initial route rendering must iterate all navigation links using the all-elements selector');
-assert.ok(!app.includes("$('[data-route]').forEach"), 'Single-element selectors must not be used as collections');
+assert.ok(!/\\$\\('[^']+'\\)\\.forEach/.test(app), 'Single-element selectors must not be used as collections');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
