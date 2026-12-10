@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f3ee">
-  <meta name="description" content="Daigaku is your personal student workspace for academics, planning and focused study.">
+  <meta name="theme-color" content="#f5f5f5">
+  <meta name="description" content="Daigaku is a calm, personal student workspace for organising semesters, academics, study plans and everyday trackers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Daigaku — Your student workspace">
+  <meta property="og:description" content="Organise your semester, plan your work and keep your study life in one focused workspace.">
+  <meta property="og:url" content="https://daigaku-ecru.vercel.app/">
+  <meta name="twitter:card" content="summary">
   <title>Daigaku — Your student workspace</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -12,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://daigaku-ecru.vercel.app/">
 </head>
 <body>
   <div class="app-shell">
@@ -43,7 +49,7 @@
         <div class="sync-status"><span class="status-dot"></span><span><strong id="syncLabel">Saved on this device</strong><small id="syncSub">Offline-ready demo</small></span></div>
         <a href="#settings" class="nav-link" data-route="settings"><span class="nav-icon">⚙</span><span>Settings</span></a>
         <button class="profile-card" id="profileButton">
-          <span class="profile-avatar">HJ</span><span class="profile-copy"><strong>Hitesh Jogeshwari</strong><small>Personal account</small></span><span class="profile-more">···</span>
+          <span class="profile-avatar">HJ</span><span class="profile-copy"><strong>Sign in / sign up</strong><small>Personal account</small></span><span class="profile-more">···</span>
         </button>
       </div>
     </aside>
@@ -53,12 +59,14 @@
         <div class="breadcrumbs"><span class="crumb-muted">My workspace</span><span class="crumb-slash">/</span><strong id="pageCrumb">Overview</strong></div>
         <div class="topbar-actions">
           <button class="search-trigger" id="searchTrigger"><span class="search-symbol">⌕</span><span>Search anything...</span><kbd>⌘ K</kbd></button>
+          <button class="icon-button account-top" id="accountButton" data-action="accountButton" aria-label="Sign in or create account" title="Account">↗</button>
           <button class="icon-button top-icon" id="themeToggle" aria-label="Toggle dark mode" title="Toggle appearance">◐</button>
           <button class="icon-button top-icon notification-button" id="notificationButton" aria-label="Notifications" title="Notifications">♧<i></i></button>
           <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         </div>
       </header>
       <div class="page-content" id="pageContent" tabindex="-1"></div>
+      <nav class="mobile-bottom-nav" aria-label="Quick navigation"><a href="#overview" data-route="overview"><span>◫</span>Home</a><a href="#academics" data-route="academics"><span>▤</span>Academics</a><a href="#planner" data-route="planner"><span>▦</span>Planner</a><a href="#study" data-route="study"><span>▧</span>Study</a><a href="#personal" data-route="personal"><span>✳</span>Personal</a></nav>
       <footer class="app-footer"><span>Daigaku <span class="footer-dot">·</span> made for the way you learn</span><span><span class="status-dot"></span> Your workspace is saved locally</span></footer>
     </main>
   </div>
@@ -70,6 +78,7 @@
   </div>
   <input type="file" id="workspaceImportInput" accept="application/json,.json" hidden aria-label="Choose Daigaku workspace backup">
   <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

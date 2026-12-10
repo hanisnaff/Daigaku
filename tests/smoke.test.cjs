@@ -33,8 +33,17 @@ for (const icon of manifest.icons) {
 }
 
 const html = read('index.html');
+const css = read('css/base.css');
 const app = read('js/app.js');
+assert.ok(!app.includes('async async function'), 'Google OAuth handler must not contain a duplicate async declaration');
+assert.ok(app.includes('async function signInWithGoogle()'), 'Google OAuth handler must be async when it awaits the provider call');
+assert.ok(app.includes('profile:Object.assign({},defaultData.profile'), 'Saved workspace profiles must merge with defaults to prevent missing-field render crashes');
 const worker = read('sw.js');
+const renderStart = app.indexOf('function render(){');
+const renderEnd = app.indexOf('function bindResourceSearch', renderStart);
+const renderSource = app.slice(renderStart, renderEnd);
+assert.ok(renderSource.includes(";$$('[data-route]').forEach"), 'Initial route rendering must iterate all navigation links using the all-elements selector');
+assert.ok(!renderSource.includes(";$('[data-route]').forEach"), 'The renderer must not call forEach on a single-element query result');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
@@ -46,10 +55,14 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v2"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v6"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
+assert.ok(app.includes('includePersonalInsights:false'), 'Personal insights must default to opt-out');
+assert.ok(app.includes("state.preferences.includePersonalInsights?'true':'false'"), 'Personal insights switch must reflect its saved preference');
+assert.ok(app.includes("state.preferences.includePersonalInsights=!state.preferences.includePersonalInsights;save();render()"), 'Personal insights preference must persist and re-render');
+assert.ok(app.includes("state.preferences.includePersonalInsights?'<article class="), 'Personal habits summary must only render when explicitly enabled');
 
 // Regression checks for navigation and semester state consistency.
 assert.ok(html.includes('href="#semesters"') && app.includes("semesters:'Semesters'"), 'Semesters must be reachable from navigation');
@@ -61,9 +74,24 @@ assert.ok(app.includes("addActivity((existing?'Updated ':'Added ')+item.name)"),
 assert.ok(html.includes('role="dialog" aria-modal="true"'), 'Dialogs must expose accessible dialog semantics');
 assert.ok(app.includes("e.key==='Tab'&&!$('#modalBackdrop').hidden"), 'Keyboard focus must remain inside an open dialog');
 assert.ok(html.includes('aria-controls="sidebar" aria-expanded="false"'), 'Mobile menu must expose its controlled navigation state');
+assert.ok(html.includes('id="accountButton" data-action="accountButton"'), 'Header account shortcut must invoke the account action');
+assert.ok(html.includes('class="mobile-bottom-nav"'), 'Mobile quick navigation must be present in the app shell');
+assert.ok(css.includes('--accent:#242424') || css.includes('--accent: #242424'), 'Primary accent should remain neutral monochrome');
 assert.ok(app.includes("menu.setAttribute('aria-expanded','false')"), 'Closing the mobile navigation must reset its expanded state');
 assert.ok(app.includes("if(wasOpen&&window.matchMedia('(max-width: 900px)').matches)menu.focus()"), 'Closing mobile navigation must return focus to the menu button');
 assert.ok(app.includes("$('#sidebar').addEventListener('click'") && app.includes("closeSidebar()"), 'Selecting a sidebar route must close the mobile navigation');
 assert.ok(app.includes("'habits','trackers','events'"), 'Workspace import must safely restore custom trackers');
 assert.ok(app.includes("if(!activeFound)state.semesters[0].active=true"), 'Imported semesters must retain a valid active term');
 console.log('Daigaku smoke checks passed.');
+
+assert.ok(html.includes('mobile-bottom-nav'), 'Mobile users must have persistent quick navigation');
+assert.ok(html.includes('@supabase/supabase-js@2.117.3'), 'Auth client must be pinned to a known version');
+assert.ok(app.includes('function openAuthModal(mode)'), 'Sign-in and sign-up UI must be implemented');
+assert.ok(app.includes('signInWithPassword'), 'Login must use the authentication provider');
+assert.ok(app.includes('auth.signUp'), 'Registration must use the authentication provider');
+assert.ok(app.includes("signOut({scope:'local'})"), 'Sign-out must only end the current device session');
+assert.ok(app.includes('function openTutorial()'), 'First-time guided tour must be available');
+assert.ok(app.includes('tutorialComplete:false'), 'First-time tutorial completion must be persisted');
+assert.ok(css.includes('Daigaku monochrome visual system'), 'Theme must use the monochrome design system');
+assert.ok(html.includes('Sign in / sign up'), 'Account entry point must be visible');
+console.log('Monochrome, account and onboarding checks passed.');
