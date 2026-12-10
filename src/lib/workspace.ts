@@ -1,3 +1,4 @@
+import {format} from "date-fns";
 import {supabase} from "./supabase";
 export async function getWorkspaceId(userId:string):Promise<string>{
  if(!supabase)throw new Error("Supabase is not configured.");
@@ -10,3 +11,4 @@ export async function getWorkspaceId(userId:string):Promise<string>{
 }
 export function requireSupabase(){if(!supabase)throw new Error("Supabase is not configured for this deployment.");return supabase;}
 export function formatDbError(error:unknown){return error instanceof Error?error.message:"Something went wrong. Please retry.";}
+export function localDateString(date=new Date()){return format(date,"yyyy-MM-dd");}
