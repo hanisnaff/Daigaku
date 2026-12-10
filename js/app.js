@@ -1,372 +1,198 @@
-(() => {
-  "use strict";
-  const KEY = "daigaku.subjects.v1";
-  const ALLOWED_GRADES = new Set(["", "O", "A+", "A", "B+", "B", "C", "F"]);
-  const isValidSemester = (semester) => semester === "Current semester" || /^Semester [1-8]$/.test(semester);
-  const $ = (id) => document.getElementById(id);
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const normalise = (item) => {
-    const finiteCount = (value) => {
-      const number = typeof value === "number"
-        ? value
-        : typeof value === "string" && value.trim() !== ""
-          ? Number(value)
-          : NaN;
-      return Number.isSafeInteger(number) ? Math.max(0, number) : 0;
-    };
-    const total = finiteCount(item?.total);
-    const attended = Math.min(finiteCount(item?.attended), total);
-    const grade = String(item?.grade ?? "");
-    const semester = String(item?.semester ?? "Current semester");
-    return {
-      name: String(item?.name ?? "").trim().slice(0,70),
-      attended,
-      total,
-      grade: ALLOWED_GRADES.has(grade) ? grade : "",
-      semester: isValidSemester(semester) ? semester : "Current semester"
-    };
-  };
-  const read = () => {
-    try {
-      const value = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(value) ? value.filter(x => x && typeof x === "object").map(normalise).filter(x => x.name) : [];
-    } catch { return []; }
-  };
-  const parseCsv = (source) => {
-    const rows = [];
-    let row = [];
-    let field = "";
-    let quoted = false;
-    let closedQuote = false;
-    const input = String(source).replace(/^\uFEFF/, "");
+(function(){
+'use strict';
+const $=function(sel,root){return (root||document).querySelector(sel)};
+const $$=function(sel,root){return Array.from((root||document).querySelectorAll(sel))};
+let STORE='daigaku.workspace.v1.guest';
+const defaultData={
+  profile:{name:'Hitesh Jogeshwari',institution:'My university',program:'Computer Science',term:'Semester 5'},
+  preferences:{dark:false,reduceMotion:false,showDemo:true,includePersonalInsights:false,accent:'#242424',tutorialComplete:false},
+  semesters:[{id:'sem-5',name:'Semester 5',start:'2026-07-01',end:'2026-11-30',active:true,credits:22}],
+  subjects:[
+    {id:'s-web',name:'Web Development',code:'CS501',semesterId:'sem-5',credits:4,teacher:'Dr. Mehta',color:'blue',attended:22,total:25,grade:'A',mark:86,goal:90},
+    {id:'s-java',name:'Java Programming',code:'CS502',semesterId:'sem-5',credits:4,teacher:'Prof. Sharma',color:'orange',attended:19,total:22,grade:'A',mark:82,goal:85},
+    {id:'s-se',name:'Software Engineering',code:'CS503',semesterId:'sem-5',credits:3,teacher:'Dr. Patel',color:'purple',attended:18,total:20,grade:'A+',mark:91,goal:92},
+    {id:'s-cloud',name:'Cloud Computing',code:'CS504',semesterId:'sem-5',credits:3,teacher:'Prof. Rao',color:'green',attended:16,total:20,grade:'B+',mark:78,goal:85}
+  ],
+  tasks:[
+    {id:'t1',title:'Finish API design notes',subject:'Web Development',date:'2026-10-31',priority:'high',done:false,type:'Assignment'},
+    {id:'t2',title:'Review inheritance & interfaces',subject:'Java Programming',date:'2026-11-02',priority:'medium',done:false,type:'Study session'},
+    {id:'t3',title:'Submit sprint retrospective',subject:'Software Engineering',date:'2026-11-04',priority:'high',done:false,type:'Assignment'},
+    {id:'t4',title:'Cloud computing quiz revision',subject:'Cloud Computing',date:'2026-11-06',priority:'low',done:true,type:'Revision'}
+  ],
+  resources:[
+    {id:'r1',title:'Web Development',description:'Lecture notes, HTTP references and frontend revision.',type:'Notes',count:'12 items',color:'',subject:'Web Development'},
+    {id:'r2',title:'Java — OOP review',description:'Classes, interfaces, inheritance and short practice prompts.',type:'Flashcards',count:'24 cards',color:'blue',subject:'Java Programming'},
+    {id:'r3',title:'Software Engineering',description:'SDLC diagrams, requirement notes and exam checklist.',type:'Study guide',count:'8 items',color:'orange',subject:'Software Engineering'}
+  ],
+  habits:[{id:'h1',name:'Read for 20 minutes',days:4,target:5},{id:'h2',name:'Move / stretch',days:3,target:5},{id:'h3',name:'Plan tomorrow',days:5,target:5}],
+  trackers:[],
+  events:[
+    {id:'e1',title:'Web Development lecture',date:'2026-10-30',time:'11:10',type:'Class'},
+    {id:'e2',title:'Java practice',date:'2026-10-31',time:'17:30',type:'Study'},
+    {id:'e3',title:'API design submission',date:'2026-10-31',time:'23:59',type:'Deadline'},
+    {id:'e4',title:'Software Engineering',date:'2026-11-03',time:'12:00',type:'Class'}
+  ],
+  attendanceLog:[],
+  studySessions:[],
+  activity:[{id:'a1',text:'Workspace created',when:'Just now'}]
+};
+let state=loadState();
+let currentRoute=(location.hash||'#overview').replace('#','')||'overview';
+let modalReturnFocus=null;
+let pendingImport=null;
+let selectedCalendarDate=localISODate(new Date());
+const routes={overview:'Overview',academics:'Academics',semesters:'Semesters',planner:'Planner',study:'Study library',insights:'Insights',personal:'Personal life',subjects:'My subjects',trackers:'Custom trackers',settings:'Settings'};
+const today=new Date(); today.setHours(0,0,0,0);
+function localISODate(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function loadState(){try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw),source=parsed&&typeof parsed==='object'?parsed:{};const merged=Object.assign(structuredCloneSafe(defaultData),source,{profile:Object.assign({},defaultData.profile,source.profile&&typeof source.profile==='object'?source.profile:{}),preferences:Object.assign({},defaultData.preferences,source.preferences&&typeof source.preferences==='object'?source.preferences:{})});['semesters','subjects','tasks','resources','habits','trackers','events','attendanceLog','studySessions','activity'].forEach(key=>{if(!Array.isArray(merged[key]))merged[key]=structuredCloneSafe(defaultData[key])});if(typeof merged.profile.term!=='string'||!merged.profile.term.trim())merged.profile.term=defaultData.profile.term;if(typeof merged.profile.name!=='string'||!merged.profile.name.trim())merged.profile.name=defaultData.profile.name;const active=merged.semesters.find(s=>s.active)||merged.semesters[0];if(active)merged.subjects.forEach(s=>{if(!s.semesterId)s.semesterId=active.id});return merged}}catch(e){}return structuredCloneSafe(defaultData)}
+function structuredCloneSafe(x){return JSON.parse(JSON.stringify(x))}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));$('#syncLabel').textContent='Saved on this device';$('#syncSub').textContent='Changes stored locally';}catch(e){$('#syncLabel').textContent='Storage unavailable';$('#syncSub').textContent='Export a backup';}updateCounts()}
+function updateCounts(){$('#taskNavCount').textContent=state.tasks.filter(t=>!t.done).length}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtDate(date,opts){if(!date)return 'No date';const d=new Date(date+'T12:00:00');return Number.isNaN(d.getTime())?date:d.toLocaleDateString(undefined,opts||{month:'short',day:'numeric'})}
+function shortDay(date){return new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})}
+function byId(arr,id){return arr.find(x=>x.id===id)}
+function subjectColor(s){return s.color||'blue'}
+function initials(name){return name.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
+function attendancePercent(s){return s.total?Math.round(s.attended/s.total*100):100}
+function activeSemester(){return state.semesters.find(s=>s.active)||state.semesters[0]||null}
+function semesterSubjects(){const active=activeSemester();return active?state.subjects.filter(s=>!s.semesterId||s.semesterId===active.id):state.subjects}
+function overallAttendance(){const subjects=semesterSubjects();const total=subjects.reduce((n,s)=>n+s.total,0),attended=subjects.reduce((n,s)=>n+s.attended,0);return total?Math.round(attended/total*100):0}
+function gpa(){const subjects=semesterSubjects();const weighted=subjects.reduce((n,s)=>n+(gradePoint(s.mark)*Number(s.credits||0)),0),credits=subjects.reduce((n,s)=>n+Number(s.credits||0),0);return credits?weighted/credits:0}
+function gradePoint(mark){const m=Number(mark);if(m>=90)return 10;if(m>=80)return 9;if(m>=70)return 8;if(m>=60)return 7;if(m>=50)return 6;if(m>=40)return 5;return 0}
+function letterGrade(mark){const m=Number(mark);return m>=90?'O':m>=80?'A+':m>=70?'A':m>=60?'B+':m>=50?'B':m>=40?'C':'F'}
+function dueLabel(date){if(!date)return 'No due date';const diff=Math.round((new Date(date+'T12:00:00')-today)/86400000);if(diff<0)return Math.abs(diff)+'d overdue';if(diff===0)return 'Today';if(diff===1)return 'Tomorrow';return 'In '+diff+' days'}
+function upcomingTasks(){return state.tasks.filter(t=>!t.done).slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).slice(0,4)}
+function addActivity(text){state.activity.unshift({id:'a'+Date.now(),text:text,when:'Just now'});state.activity=state.activity.slice(0,12)}
+function toast(message){const el=document.createElement('div');el.className='toast';el.textContent=message;$('#toastRegion').appendChild(el);setTimeout(()=>el.remove(),3000)}
+function header(title,description,actions){return '<div class="page-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>'+title+'</h1><p>'+description+'</p></div><div class="heading-actions">'+(actions||'')+'</div></div>'}
+function btn(label,action,kind,icon){return '<button class="button '+(kind||'secondary')+'" data-action="'+action+'">'+(icon?'<span class="icon-inline">'+icon+'</span>':'')+label+'</button>'}
+function panelTitle(title,sub,action,actionLabel){return '<div class="panel-header"><div><h2 class="panel-title">'+title+'</h2>'+(sub?'<p class="panel-subtitle">'+sub+'</p>':'')+'</div>'+(action?'<button class="text-link" data-action="'+action+'">'+(actionLabel||'View all')+' ↗</button>':'')+'</div>'}
+function subjectRows(){const currentSubjects=semesterSubjects();if(!currentSubjects.length)return '<div class="empty-state"><strong>No subjects yet</strong>Add your first subject to start tracking attendance and grades.</div>';return '<div class="subject-list">'+currentSubjects.slice(0,4).map(s=>'<div class="subject-row"><span class="subject-icon '+subjectColor(s)+'">'+esc(s.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2))+'</span><div class="subject-info"><strong>'+esc(s.name)+'</strong><small>'+esc(s.code||'Custom subject')+' · '+Number(s.credits||0)+' credits</small></div><div class="subject-progress"><div class="progress-track"><span style="width:'+attendancePercent(s)+'%"></span></div><span class="progress-label">'+attendancePercent(s)+'%</span></div></div>').join('')+'</div>'}
+function deadlineRows(){const tasks=upcomingTasks();if(!tasks.length)return '<div class="empty-state">All caught up. Add a task when something comes up.</div>';return '<div class="deadline-list">'+tasks.slice(0,3).map(t=>'<div class="deadline-item"><div class="date-chip"><small>'+esc(shortDay(t.date||''))+'</small><strong>'+esc(t.date?new Date(t.date+'T12:00:00').getDate():'—')+'</strong></div><div class="deadline-info"><strong>'+esc(t.title)+'</strong><small>'+esc(t.subject||t.type||'Personal task')+' · '+esc(dueLabel(t.date))+'</small></div><button class="icon-button tiny" data-action="toggle-task" data-id="'+t.id+'" aria-label="Mark '+esc(t.title)+' complete">○</button></div>').join('')+'</div>'}
+function weekStrip(){const start=new Date(today);start.setDate(start.getDate()-start.getDay()+1);return '<div class="week-strip">'+Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const iso=localISODate(d);const has=state.events.some(e=>e.date===iso)||state.tasks.some(t=>t.date===iso);return '<button class="week-day '+(iso===localISODate(today)?'today':'')+' '+(iso===selectedCalendarDate?'selected':'')+' '+(has?'has-event':'')+'" data-action="select-date" data-date="'+iso+'"><span>'+d.toLocaleDateString(undefined,{weekday:'short'})+'</span><strong>'+d.getDate()+'</strong></button>'}).join('')+'</div>'}
+function overviewPage(){const att=overallAttendance(),gp=gpa().toFixed(2),tasks=state.tasks.filter(t=>!t.done).length;return header('A little progress, every day.','Your semester at a glance. Pick up where you left off.',btn('＋ Add new','quick-create','primary')+btn('View planner','route-planner','secondary'))+
+(state.preferences.showDemo?'<div class="demo-banner"><span>✳</span><span><strong>Starter workspace</strong> — these are example records. Edit or replace them with your own data; everything is stored in this browser.</span><button data-action="dismiss-demo">Got it</button></div>':'')+
+'<section class="hero-panel"><div class="hero-copy"><div class="hero-overline"><span class="mini-dot"></span> CURRENT TERM · '+esc(state.profile.term.toUpperCase())+'</div><h2>Make space for<br>what matters.</h2><p>Your classes, deadlines and study plans in one calm place. No noise, just a clearer next step.</p><div class="hero-bottom">'+btn('Open academics','route-academics','primary','↗')+'<span class="hero-note">You are in control of your pace.</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit-dot"></div><div class="orbit-dot orange"></div><div class="hero-number">05<small>SEMESTER</small></div></div></section>'+
+'<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Current GPA estimate</span><span class="stat-icon">↗</span></div><div class="stat-value">'+gp+'</div><div class="stat-foot"><span class="trend">Calculated</span><span>· from entered marks</span></div></article><article class="stat-card"><div class="stat-top"><span>Attendance overall</span><span class="stat-icon">◉</span></div><div class="stat-value">'+att+'<span style="font-size:15px;color:var(--muted)">%</span></div><div class="stat-foot"><span class="'+(att>=75?'trend':'')+'">'+(att>=75?'Above':'Below')+' 75% threshold</span><span>· editable rule</span></div></article><article class="stat-card"><div class="stat-top"><span>Open tasks</span><span class="stat-icon">☷</span></div><div class="stat-value">'+tasks+'</div><div class="stat-foot"><span>Across your workspaces</span></div></article><article class="stat-card"><div class="stat-top"><span>Study streak</span><span class="stat-icon">✳</span></div><div class="stat-value">'+(state.studySessions.length?Math.min(7,state.studySessions.length):'—')+'<span style="font-size:14px;color:var(--muted)">'+(state.studySessions.length?' sessions':'')+'</span></div><div class="stat-foot"><span>Log a session to build a trend</span></div></article></section>'+
+'<div class="quick-actions"><button class="quick-action" data-action="add-task"><span class="quick-symbol">＋</span><span><strong>Add a task</strong><small>Keep it moving</small></span></button><button class="quick-action" data-action="log-attendance"><span class="quick-symbol">◉</span><span><strong>Log attendance</strong><small>Update a class</small></span></button><button class="quick-action" data-action="log-study"><span class="quick-symbol">◷</span><span><strong>Log study time</strong><small>Small wins count</small></span></button><button class="quick-action" data-action="add-subject"><span class="quick-symbol">▤</span><span><strong>Add a subject</strong><small>Build your term</small></span></button></div>'+
+'<div class="dashboard-grid"><div class="stack"><section class="panel">'+panelTitle('Your subjects','Attendance across the current term','route-academics','All subjects')+subjectRows()+'</section><section class="panel">'+panelTitle('This week','A small plan beats a perfect one.','route-planner','Open calendar')+weekStrip()+'</section></div><div class="stack"><section class="panel">'+panelTitle('Coming up','Deadlines and next steps','route-planner','View planner')+deadlineRows()+'</section><section class="panel attendance-panel">'+panelTitle('Attendance check','Your overall attendance')+'<div class="attendance-summary"><div class="donut" style="--percent:'+att+'%"><span>'+att+'%</span></div><div class="attendance-detail"><strong>'+(att>=75?'You are on track.':'A little attention could help.')+'</strong><p>Most institutions set their minimum attendance rule. Check your university policy before relying on this estimate.</p><div class="attendance-meta"><span class="pill '+(att>=75?'success':'warning')+'">'+(att>=75?'Above minimum':'Review needed')+'</span><span class="pill">Rule: 75%</span></div></div></div></section></div></div>'}
+function academicsPage(){const currentSubjects=semesterSubjects();const totalCredits=currentSubjects.reduce((n,s)=>n+Number(s.credits||0),0);return header('Your academics, in one place.','Track attendance, grades and credits without guessing what the numbers mean.',btn('＋ Add subject','add-subject','primary')+btn('Log attendance','log-attendance','secondary'))+'<div class="stats-grid"><article class="stat-card"><div class="stat-top">Current GPA estimate<span class="stat-icon">↗</span></div><div class="stat-value">'+gpa().toFixed(2)+'</div><div class="stat-foot">Weighted from current subject marks</div></article><article class="stat-card"><div class="stat-top">Overall attendance<span class="stat-icon">◉</span></div><div class="stat-value">'+overallAttendance()+'%</div><div class="stat-foot">Across '+currentSubjects.reduce((n,s)=>n+s.total,0)+' logged sessions</div></article><article class="stat-card"><div class="stat-top">Enrolled subjects<span class="stat-icon">▤</span></div><div class="stat-value">'+currentSubjects.length+'</div><div class="stat-foot">Current term</div></article><article class="stat-card"><div class="stat-top">Credits in term<span class="stat-icon">✳</span></div><div class="stat-value">'+totalCredits+'</div><div class="stat-foot">Credits are configurable per subject</div></article></div><div class="section-heading"><div><h2>Subject overview</h2><p>Marks and GPA are estimates based on the rules currently configured.</p></div><button class="button secondary small" data-action="export-data">Export records</button></div><div class="subject-grid">'+(currentSubjects.length?currentSubjects.map(s=>'<article class="subject-card"><div class="subject-card-top"><span class="subject-icon '+subjectColor(s)+'">'+esc(s.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2))+'</span><button class="icon-button tiny" data-action="edit-subject" data-id="'+s.id+'" aria-label="Edit '+esc(s.name)+'">···</button></div><h3>'+esc(s.name)+'</h3><p>'+esc(s.code||'Custom subject')+' · '+esc(s.teacher||'No instructor added')+'</p><div class="big-grade">'+esc(letterGrade(s.mark))+' <span style="font-size:12px;color:var(--muted);font-weight:500">'+Number(s.mark||0)+'%</span></div><div class="subject-card-footer"><span>Attendance</span><strong>'+attendancePercent(s)+'%</strong></div><div class="progress-track"><span style="width:'+attendancePercent(s)+'%"></span></div><div class="subject-card-footer"><span>'+s.attended+' of '+s.total+' sessions attended</span><span>'+Number(s.credits||0)+' credits</span></div><div style="display:flex;gap:7px;margin-top:14px"><button class="button secondary small" data-action="log-attendance" data-id="'+s.id+'">＋ Attendance</button><button class="button secondary small" data-action="edit-subject" data-id="'+s.id+'">Edit marks</button></div></article>').join(''):'<div class="panel empty-state"><strong>No subjects yet</strong>Add a subject to start your academic workspace.</div>')+'</div><section class="panel page-section">'+panelTitle('Attendance record','Session totals for each subject')+'<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Attended</th><th>Classes held</th><th>Attendance</th><th>Minimum rule</th><th>Status</th></tr></thead><tbody>'+(currentSubjects.map(s=>'<tr><td><span class="table-main">'+esc(s.name)+'</span><div class="table-sub">'+esc(s.code||'')+'</div></td><td>'+s.attended+'</td><td>'+s.total+'</td><td>'+attendancePercent(s)+'%</td><td>75% <span class="table-sub">(editable later)</span></td><td><span class="pill '+(attendancePercent(s)>=75?'success':'warning')+'">'+(attendancePercent(s)>=75?'On track':'Review')+'</span></td></tr>').join('')||'<tr><td colspan="6">No attendance records.</td></tr>')+'</tbody></table></div></section>'}
+function subjectsPage(){return academicsPage()}
+function plannerPage(){const date=selectedCalendarDate||localISODate(today);const all=state.events.filter(e=>e.date===date).map(e=>({title:e.title,meta:e.time+' · '+e.type,id:e.id,event:true})).concat(state.tasks.filter(t=>t.date===date).map(t=>({title:t.title,meta:(t.subject||'Personal')+' · '+t.type,id:t.id,task:true,done:t.done,priority:t.priority})));return header('Make room for the week.','Plan classes, deadlines and focused time around the life you actually have.',btn('＋ Add task','add-task','primary')+btn('Add event','add-event','secondary'))+'<div class="planner-layout"><section class="panel calendar-panel">'+panelTitle(calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'}),'Select a day to see its schedule')+'<div class="calendar-toolbar"><button class="icon-button tiny" data-action="calendar-prev" aria-label="Previous month">‹</button><strong id="calendarMonthLabel">'+calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</strong><button class="icon-button tiny" data-action="calendar-next" aria-label="Next month">›</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="feature-note" style="margin:8px 15px 0">Choose any date to see its tasks and events. This demo calendar uses local dates; external calendar syncing is not connected yet.</div></section><div class="stack"><section class="panel">'+panelTitle(fmtDate(date,{weekday:'long',month:'short',day:'numeric'}),'Your plan for this day','add-event','＋ Event')+'<div class="task-list">'+(all.length?all.map(item=>'<div class="task-row '+(item.done?'done':'')+'">'+(item.task?'<button class="task-check '+(item.done?'checked':'')+'" data-action="toggle-task" data-id="'+item.id+'" aria-label="Toggle task">'+(item.done?'✓':'')+'</button>':'<span class="subject-icon blue" style="width:25px;height:25px;font-size:10px">◷</span>')+'<div class="task-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.meta)+'</small></div>'+(item.priority?'<span class="task-priority '+(item.priority==='high'?'high':'')+'">'+esc(item.priority)+'</span>':'')+'</div>').join(''):'<div class="empty-state"><strong>Nothing planned yet</strong>Give this day a shape with a task or event.</div>')+'</div></section><section class="panel">'+panelTitle('Open tasks',state.tasks.filter(t=>!t.done).length+' still in progress')+'<div class="task-list">'+(upcomingTasks().map(t=>'<div class="task-row '+(t.done?'done':'')+'"><button class="task-check '+(t.done?'checked':'')+'" data-action="toggle-task" data-id="'+t.id+'">'+(t.done?'✓':'')+'</button><div class="task-copy"><strong>'+esc(t.title)+'</strong><small>'+esc(dueLabel(t.date))+' · '+esc(t.subject||'Personal')+'</small></div></div>').join('')||'<div class="empty-state">All caught up.</div>')+'</div></section></div></div>'}
+function renderCalendar(){const grid=$('#calendarGrid');if(!grid)return;const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();$('#calendarMonthLabel').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];grid.innerHTML=labels.map(l=>'<div class="calendar-day-label">'+l+'</div>').join('');const first=new Date(year,month,1);let offset=(first.getDay()+6)%7;const start=new Date(year,month,1-offset);for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const events=state.events.filter(e=>e.date===iso).slice(0,1);const tasks=state.tasks.filter(t=>t.date===iso&&!t.done).slice(0,1);grid.insertAdjacentHTML('beforeend','<button class="calendar-cell '+(d.getMonth()!==month?'muted ':'')+(iso===localISODate(today)?'today ':'')+(iso===selectedCalendarDate?'selected':'')+'" data-action="select-date" data-date="'+iso+'"><span class="day-num">'+d.getDate()+'</span>'+events.map(e=>'<span class="calendar-event blue">'+esc(e.title)+'</span>').join('')+tasks.map(t=>'<span class="calendar-event '+(t.priority==='high'?'orange':'')+'">'+esc(t.title)+'</span>').join('')+'</button>')}}let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1);
+function studyPage(){return header('Your learning library.','Keep notes, files and revision material close to the classes they belong to.',btn('＋ Add resource','add-resource','primary')+btn('Create flashcards','create-flashcards','secondary'))+'<div class="demo-banner"><span>▧</span><span><strong>One connected library</strong> — resources can be organized by subject now. PDF previews, spaced repetition and AI-assisted study generation are planned for later phases.</span></div><div class="toolbar"><div class="field-search"><input id="resourceSearch" type="search" placeholder="Search your resources..." aria-label="Search resources"></div><select class="filter-select" id="resourceFilter" aria-label="Filter by type"><option value="all">All types</option><option>Notes</option><option>Flashcards</option><option>Study guide</option><option>PDF</option><option>Link</option></select></div><div class="study-grid" id="resourceGrid">'+resourceCards(state.resources)+'</div><section class="panel page-section">'+panelTitle('Quick revision','Short study sessions add up')+'<div class="task-list">'+(state.subjects.slice(0,3).map(s=>'<div class="task-row"><span class="subject-icon '+subjectColor(s)+'">✳</span><div class="task-copy"><strong>'+esc(s.name)+'</strong><small>Suggested next step: review your latest notes and mark anything unclear.</small></div><button class="button secondary small" data-action="log-study" data-id="'+s.id+'">Log session</button></div>').join('')||'<div class="empty-state">Add a subject to start a revision plan.</div>')+'</div></section>'}
+function resourceCards(items){if(!items.length)return '<div class="panel empty-state"><strong>No resources found</strong>Add a note, link or study resource to your library.</div>';return items.map(r=>'<article class="resource-card"><div class="resource-cover '+esc(r.color||'')+'"><strong>'+esc(r.type==='Flashcards'?'Recall.':r.type==='PDF'?'Read.':r.type==='Link'?'Explore.':'Make sense.')+'</strong></div><div class="resource-body"><h3>'+esc(r.title)+'</h3><p>'+esc(r.description||'No description yet.')+'</p><div class="resource-meta"><span>'+esc(r.type)+' · '+esc(r.count||'1 item')+'</span><button data-action="edit-resource" data-id="'+r.id+'">Edit ↗</button></div></div></article>').join('')}
+function insightsPage(){const total=state.studySessions.reduce((n,s)=>n+Number(s.minutes||0),0);const max=Math.max(1,...state.subjects.map(s=>s.mark));return header('Patterns, not pressure.','A clear view of what you have logged so far. Estimates are labeled; nothing here is a diagnosis.',btn('Log study time','log-study','primary')+btn('Export data','export-data','secondary'))+'<div class="stats-grid"><article class="stat-card"><div class="stat-top">Current GPA estimate</div><div class="stat-value">'+gpa().toFixed(2)+'</div><div class="stat-foot">Weighted by subject credits</div></article><article class="stat-card"><div class="stat-top">Attendance</div><div class="stat-value">'+overallAttendance()+'%</div><div class="stat-foot">From recorded class totals</div></article><article class="stat-card"><div class="stat-top">Study time logged</div><div class="stat-value">'+Math.floor(total/60)+'<span style="font-size:13px;color:var(--muted)">h '+total%60+'m</span></div><div class="stat-foot">Only sessions you have entered</div></article><article class="stat-card"><div class="stat-top">Tasks completed</div><div class="stat-value">'+state.tasks.filter(t=>t.done).length+'</div><div class="stat-foot">Of '+state.tasks.length+' tracked tasks</div></article></div><div class="insight-grid"><article class="insight-card"><h3>Marks by subject</h3><p>Current marks entered for each subject. This chart shows recorded values, not final university grades.</p><div class="bar-chart">'+state.subjects.map(s=>'<div class="bar-col"><span style="--bar-height:'+Math.max(5,Number(s.mark||0)/max*100)+'%"></span><small>'+esc((s.code||s.name).split(/\s+/)[0].slice(0,7))+'</small></div>').join('')+'</div></article><article class="insight-card"><h3>What the data says</h3><p>'+ (state.subjects.length?'Your current attendance average is '+overallAttendance()+'%. '+(overallAttendance()<75?'A few subjects may need attention against the example 75% threshold.':'Your recorded average is above the example 75% threshold.'):'Add academic records to start seeing useful summaries.')+'</p><div class="feature-note">These observations are based only on the records shown here. They are not predictions, diagnoses or a judgment of your effort.</div></article>'+(state.preferences.includePersonalInsights?'<article class="insight-card"><h3>Personal habits</h3><p>Optional summary from your Personal space.</p><div class="stat-value">'+state.habits.reduce((n,h)=>n+Number(h.days||0),0)+'<span style="font-size:13px;color:var(--muted)"> / '+state.habits.reduce((n,h)=>n+Number(h.target||0),0)+' check-ins</span></div><p>'+state.habits.length+' habits included. Turn this off any time in Personal space.</p></article>':'')+'<article class="insight-card"><h3>Subject attendance</h3><p>Compare your logged sessions by subject.</p>'+state.subjects.map(s=>'<div style="display:flex;align-items:center;gap:10px;margin:13px 0"><span style="font-size:10px;min-width:125px">'+esc(s.name)+'</span><div class="progress-track" style="flex:1"><span style="width:'+attendancePercent(s)+'%"></span></div><strong style="font-size:10px">'+attendancePercent(s)+'%</strong></div>').join('')+'</article><article class="insight-card"><h3>Keep your records yours</h3><p>Export your workspace whenever you want. Analytics uses the data you have entered, and you can reset the starter records at any time.</p><button class="button secondary" data-action="export-data">Export workspace JSON</button></article></div>'}
+function semestersPage(){const active=state.semesters.find(s=>s.active)||state.semesters[0];return header('Every term, clearly tracked.','Keep semester dates, credits and subject records organized in one place.',btn('＋ Add semester','add-semester','primary'))+'<div class="demo-banner"><span>▦</span><span><strong>Semester management</strong> — organize terms, set an active semester and assign subjects to the term they belong to.</span></div><div class="semester-grid">'+(state.semesters.length?state.semesters.map(s=>{const subjects=state.subjects.filter(sub=>sub.semesterId===s.id);const credits=subjects.reduce((n,sub)=>n+Number(sub.credits||0),0);return '<article class="panel semester-card '+(s.active?'semester-active':'')+'"><div class="semester-card-top"><span class="subject-icon '+(s.active?'green':'blue')+'">▦</span>'+(s.active?'<span class="pill success">Active term</span>':'<button class="button secondary small" data-action="set-active-semester" data-id="'+s.id+'">Make active</button>')+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(fmtDate(s.start))+' – '+esc(fmtDate(s.end))+'</p><div class="semester-stats"><div><strong>'+subjects.length+'</strong><small>Subjects</small></div><div><strong>'+credits+'</strong><small>Credits</small></div><div><strong>'+subjects.reduce((n,sub)=>n+sub.total,0)+'</strong><small>Classes logged</small></div></div><div class="semester-card-actions"><button class="button secondary small" data-action="edit-semester" data-id="'+s.id+'">Edit details</button><button class="button secondary small" data-action="delete-semester" data-id="'+s.id+'">Delete</button></div></article>'}).join(''):'<div class="panel empty-state"><strong>No semesters yet</strong>Create a semester to organize your academic records.</div>')+'</div><section class="panel page-section">'+panelTitle('Subjects in the active semester',active?active.name:'No active semester','route-academics','Open academics')+'<div class="subject-list">'+(active?state.subjects.filter(s=>s.semesterId===active.id).map(s=>'<div class="subject-row"><span class="subject-icon '+subjectColor(s)+'">'+esc(s.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2))+'</span><div class="subject-info"><strong>'+esc(s.name)+'</strong><small>'+esc(s.code||'Custom subject')+' · '+Number(s.credits||0)+' credits</small></div><span class="pill">'+attendancePercent(s)+'% attendance</span></div>').join('')||'<div class="empty-state">No subjects are linked to this semester yet.</div>':'<div class="empty-state">Create a semester to get started.</div>')+'</div></section>'}
+function openSemesterForm(id){const s=id?byId(state.semesters,id):null;openModal(s?'Edit semester':'Add a semester','ACADEMICS','<form class="modal-form" id="semesterForm" data-id="'+(s?s.id:'')+'">'+formField('Semester name','name',s?s.name:'','text',true,'e.g. Semester 6')+'<div class="form-row">'+formField('Start date','start',s?s.start:'2026-12-01','date',true,'')+formField('End date','end',s?s.end:'2027-04-30','date',true,'')+'</div>'+formField('Planned credits','credits',s?s.credits:20,'number',true,'20')+selectField('Set as active semester','active',[{value:'yes',label:'Yes — use on overview'},{value:'no',label:'No — save for later'}],s&&s.active?'yes':(!state.semesters.some(term=>term.active)?'yes':'no'))+'<p class="form-help">Subjects can be assigned to a semester in the subject editor. GPA and attendance figures are still workspace-level estimates in this prototype.</p>'+modalActions('Cancel',s?'Save changes':'Create semester')+'</form>')}
+function trackersPage(){return header('Build the tracker you need.','Create your own small databases with fields that fit your life. Keep records connected to the workspace, not trapped in a rigid template.',btn('＋ New tracker','add-tracker','primary'))+'<div class="demo-banner"><span>✳</span><span><strong>Your data, your structure</strong> — define fields as text, numbers, dates or checkboxes. This first builder stores tracker records locally; relational links and visual automation are later phases.</span></div>'+(state.trackers.length?'<div class="tracker-grid">'+state.trackers.map(t=>'<article class="panel tracker-card"><div class="panel-header"><div><span class="subject-icon '+esc(t.color||'green')+'">▤</span><h2 class="panel-title" style="margin-top:11px">'+esc(t.name)+'</h2><p class="panel-subtitle">'+esc(t.description||'A custom tracker')+'</p></div><button class="icon-button tiny" data-action="edit-tracker" data-id="'+t.id+'" aria-label="Edit '+esc(t.name)+'">···</button></div><div class="tracker-meta"><span>'+t.fields.length+' fields</span><span>'+t.records.length+' records</span></div><div class="tracker-fields">'+t.fields.map(f=>'<span class="pill">'+esc(f.name)+' · '+esc(f.type)+'</span>').join('')+'</div><div class="tracker-actions"><button class="button secondary small" data-action="add-tracker-record" data-id="'+t.id+'">＋ Add record</button><button class="button secondary small" data-action="view-tracker" data-id="'+t.id+'">Open records ↗</button><button class="button secondary small" data-action="delete-tracker" data-id="'+t.id+'">Delete</button></div></article>').join('')+'</div>':'<section class="panel tracker-empty"><span class="subject-icon green">▤</span><h2>Start with a tracker that is yours.</h2><p>Reading lists, gym progress, assignment submissions, project ideas, expenses, habits — create the fields that make sense to you.</p><button class="button primary" data-action="add-tracker">＋ Create your first tracker</button><div class="tracker-example-grid"><button class="tracker-example" data-action="template-tracker" data-template="reading"><strong>Reading log</strong><small>Title, author, status, rating</small></button><button class="tracker-example" data-action="template-tracker" data-template="projects"><strong>Project tracker</strong><small>Project, status, next step, date</small></button><button class="tracker-example" data-action="template-tracker" data-template="habits"><strong>Daily check-in</strong><small>Activity, date, completed</small></button></div></section>')+'<section class="panel page-section">'+panelTitle('How custom trackers work','Small, editable databases for the way you work')+'<div class="feature-note" style="margin:0 18px 18px">You control each field and record. Records are saved in this browser and included in workspace JSON backups. This is a foundation for a future visual database builder, not yet a relational database or a cloud-synced service.</div></section>'}
+function openTrackerForm(id,template){const t=id?byId(state.trackers,id):null;const presets={reading:{name:'Reading log',description:'Books and articles I want to remember.',fields:'Title | text\nAuthor | text\nStatus | text\nRating | number'},projects:{name:'Project tracker',description:'Projects, next steps and due dates.',fields:'Project | text\nStatus | text\nNext step | text\nDue date | date'},habits:{name:'Daily check-in',description:'A lightweight personal check-in.',fields:'Activity | text\nDate | date\nCompleted | checkbox'}};const p=presets[template]||{};openModal(t?'Edit tracker':'Create a custom tracker','CUSTOM TRACKERS','<form class="modal-form" id="trackerForm" data-id="'+(t?t.id:'')+'">'+formField('Tracker name','name',t?t.name:(p.name||''),'text',true,'e.g. Portfolio projects')+formField('What is it for?','description',t?t.description:(p.description||''),'text',false,'A sentence to remind you why it exists')+'<div class="form-field"><label for="f-fields">Fields — one per line, format: Field name | type</label><textarea id="f-fields" name="fields" required placeholder="Name | text\nTarget date | date\nProgress | number\nDone | checkbox">'+esc(t?t.fields.map(f=>f.name+' | '+f.type).join('\n'):(p.fields||'Name | text\nDate | date\nDone | checkbox'))+'</textarea></div><p class="form-help">Supported field types: text, number, date and checkbox. Field names can be changed later; changing a field type may affect how existing values display.</p>'+modalActions('Cancel',t?'Save tracker':'Create tracker')+'</form>')}
+function openTrackerRecordForm(id){const t=byId(state.trackers,id);if(!t)return;if(!t.fields.length){toast('Add at least one field to this tracker first.');return}const fields=t.fields.map(f=>'<div class="form-field"><label for="record-'+esc(f.id)+'">'+esc(f.name)+'</label>'+(f.type==='checkbox'?'<label class="tracker-check-field"><input id="record-'+esc(f.id)+'" type="checkbox" name="'+esc(f.id)+'"> Mark as complete</label>':'<input id="record-'+esc(f.id)+'" name="'+esc(f.id)+'" type="'+(f.type==='number'?'number':f.type==='date'?'date':'text')+'" '+(f.type==='number'?'step="any"':'')+' placeholder="Enter '+esc(f.name.toLowerCase())+'">')+'</div>').join('');openModal('Add a record','TRACKER · '+t.name,'<form class="modal-form" id="trackerRecordForm" data-id="'+t.id+'">'+fields+modalActions('Cancel','Save record')+'</form>')}
+function viewTracker(id){const t=byId(state.trackers,id);if(!t)return;openModal(t.name,'CUSTOM TRACKER','<div class="tracker-record-table">'+(t.records.length?'<table class="data-table"><thead><tr>'+t.fields.map(f=>'<th>'+esc(f.name)+'</th>').join('')+'<th>Actions</th></tr></thead><tbody>'+t.records.map(r=>'<tr>'+t.fields.map(f=>'<td>'+esc(f.type==='checkbox'?(r.values[f.id]?'Yes':'No'):(r.values[f.id]||'—'))+'</td>').join('')+'<td><button class="text-link" data-action="delete-tracker-record" data-id="'+t.id+'" data-record="'+r.id+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<div class="empty-state"><strong>No records yet</strong>Add a record to start using this tracker.</div>')+'</div><div class="modal-actions"><button class="button secondary" data-action="close-modal">Close</button><button class="button primary" data-action="add-tracker-record" data-id="'+t.id+'">＋ Add record</button></div>')}
+function personalPage(){return header('Your life, your pace.','An optional private space for habits and personal goals. Connect it to your planner only when you choose.',btn('＋ Add habit','add-habit','primary'))+'<div class="personal-hero"><div><p class="eyebrow">PERSONAL SPACE · PRIVATE BY DEFAULT</p><h2>Consistency can be gentle.</h2><p>Track a few things that matter to you. No streak pressure, no score for your worth. Your personal records stay in this browser in this prototype.</p></div><span class="subject-icon green" style="width:55px;height:55px;font-size:22px">✳</span></div><div class="subject-grid">'+state.habits.map(h=>'<article class="subject-card"><div class="subject-card-top"><span class="subject-icon green">✳</span><span class="pill">'+h.days+' / '+h.target+' days</span></div><h3>'+esc(h.name)+'</h3><p>Weekly intention</p><div class="progress-track"><span style="width:'+Math.min(100,h.days/h.target*100)+'%"></span></div><div class="subject-card-footer"><span>Mark a day when it feels right</span><button class="text-link" data-action="habit-check" data-id="'+h.id+'">＋ Log today</button></div></article>').join('')+'</div><section class="panel page-section">'+panelTitle('Privacy controls','Connections to other workspaces are opt-in')+'<div style="padding:0 19px 18px"><div class="settings-row"><div><strong>Include personal habits in insights</strong><p>Allow trends to compare personal habits with your schedule. Off by default.</p></div><button class="switch" role="switch" aria-checked="'+(state.preferences.includePersonalInsights?'true':'false')+'" data-action="personal-insights" aria-label="Include personal habits in insights"></button></div><div class="feature-note">This prototype stores data in browser localStorage. It does not yet provide account sync, server-side access controls or end-to-end encryption.</div></div></section>'}
 
-    for (let index = 0; index < input.length; index += 1) {
-      const character = input[index];
-      if (quoted) {
-        if (character === '"' && input[index + 1] === '"') {
-          field += '"';
-          index += 1;
-        } else if (character === '"') {
-          quoted = false;
-          closedQuote = true;
-        } else {
-          field += character;
-        }
-      } else if (closedQuote) {
-        if (character === ",") {
-          row.push(field);
-          field = "";
-          closedQuote = false;
-        } else if (character === "\r" || character === "\n") {
-          row.push(field);
-          rows.push(row);
-          if (rows.length > 5_001) throw new Error("A CSV backup can contain at most 5,000 subject rows.");
-          row = [];
-          field = "";
-          closedQuote = false;
-          if (character === "\r" && input[index + 1] === "\n") index += 1;
-        } else if (!/\s/.test(character)) {
-          throw new Error("The CSV file has invalid characters after a quoted field.");
-        }
-      } else if (character === '"') {
-        if (field !== "") throw new Error("The CSV file has an unexpected quote in an unquoted field.");
-        quoted = true;
-      } else if (character === ",") {
-        row.push(field);
-        field = "";
-      } else if (character === "\r" || character === "\n") {
-        row.push(field);
-        rows.push(row);
-        if (rows.length > 5_001) throw new Error("A CSV backup can contain at most 5,000 subject rows.");
-        row = [];
-        field = "";
-        if (character === "\r" && input[index + 1] === "\n") index += 1;
-      } else {
-        field += character;
-      }
-    }
+let authClient=null,authUser=null,authConfigReady=false,tutorialIndex=0;
+const tutorialSteps=[
+ {eyebrow:'01 · START HERE',title:'Your workspace, at a glance',body:'Overview brings together your current semester, attendance, GPA estimate, open tasks and next steps. Use Add new for quick actions.'},
+ {eyebrow:'02 · ACADEMICS',title:'Keep your semester organised',body:'Academics and Semesters hold subjects, marks, credits and attendance. Update your records as you go; the estimates are only as accurate as the data you enter.'},
+ {eyebrow:'03 · PLAN & STUDY',title:'Turn plans into small actions',body:'Planner is for classes, deadlines and tasks. Study library keeps your revision resources close to each subject. Use the search button to find actions and pages.'},
+ {eyebrow:'04 · MAKE IT YOURS',title:'Build a system that fits',body:'Personal life and Custom trackers are optional spaces. Settings lets you manage appearance, accessibility, privacy and backups. Use Export workspace regularly to keep a copy.'}
+];
+function tutorialMarkup(){const step=tutorialSteps[tutorialIndex];return '<div class="tour-progress"><span style="width:'+((tutorialIndex+1)/tutorialSteps.length*100)+'%"></span></div><p class="eyebrow">'+step.eyebrow+'</p><h3 class="tour-title">'+step.title+'</h3><p class="tour-copy">'+step.body+'</p><div class="tour-footer"><button class="button ghost" data-action="tutorial-skip">Skip tour</button><div class="tour-controls">'+(tutorialIndex?'<button class="button secondary" data-action="tutorial-back">Back</button>':'')+'<button class="button primary" data-action="tutorial-next">'+(tutorialIndex===tutorialSteps.length-1?'Finish':'Continue')+'</button></div></div>'}
+function openTutorial(){tutorialIndex=0;openModal('A quick tour','WELCOME TO DAIGAKU',tutorialMarkup());$('#modal').classList.add('tour-modal')}
+function finishTutorial(){state.preferences.tutorialComplete=true;sessionStorage.setItem('daigaku.tour.dismissed','1');save();closeModal();$('#modal').classList.remove('tour-modal');toast('You can restart the tour anytime from Settings.')}
+function openAuthModal(mode){const signup=mode==='signup';const configured=!!authClient;const content='<div class="auth-intro">'+(authUser?'You are signed in.':'Use your email to access your Daigaku account.')+'</div>'+(authUser?'<div class="auth-account"><strong>'+esc(authUser.email||'Signed-in account')+'</strong><p>Your workspace records are still stored in this browser. Cloud workspace sync is a separate setup step.</p><button class="button secondary" data-action="auth-signout">Sign out</button></div>':'<form class="modal-form" id="authForm" data-mode="'+(signup?'signup':'signin')+'">'+(signup?formField('Your name','name','','text',true,'How should we address you?'):'')+formField('Email address','email','','email',true,'you@example.com')+formField('Password','password','','password',true,signup?'At least 8 characters':'Your password')+(signup?'<p class="form-help">Use at least 8 characters. If email confirmation is enabled, Daigaku will ask you to verify your address before signing in.</p>':'')+'<p class="auth-message" id="authMessage" role="status" aria-live="polite">'+(configured?'':'Authentication is not connected yet. Add the Supabase project settings described in AUTH_SETUP.md to enable account creation and sign-in.')+'</p><button class="button primary auth-submit" type="submit" '+(configured?'':'disabled')+'>'+(signup?'Create account':'Sign in')+'</button><button type="button" class="button secondary auth-google" data-action="auth-google" '+(configured?'':'disabled')+'>Continue with Google</button><button type="button" class="auth-switch" data-action="auth-switch" data-mode="'+(signup?'signin':'signup')+'">'+(signup?'Already have an account? Sign in':'New to Daigaku? Create an account')+'</button></form>');openModal(authUser?'Your account':(signup?'Create your account':'Welcome back'),'DAIGAKU ACCOUNT',content);$('#modal').classList.add('auth-modal')}
+async function initAuth(){try{const response=await fetch('/api/config',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('Could not load account configuration');const config=await response.json();if(!config.supabaseUrl||!config.supabasePublishableKey||!window.supabase?.createClient){authConfigReady=false;return}authClient=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});authConfigReady=true;const {data}=await authClient.auth.getSession();authUser=data.session?.user||null;switchLocalWorkspace(authUser);syncAuthProfile();authClient.auth.onAuthStateChange((_event,session)=>{authUser=session?.user||null;switchLocalWorkspace(authUser);syncAuthProfile()});const authForm=$('#authForm');if(authForm){const submit=$('.auth-submit',authForm),google=$('.auth-google',authForm),message=$('#authMessage');if(submit)submit.disabled=false;if(google)google.disabled=false;if(message)message.textContent=''}}catch(error){authConfigReady=false;const message=$('#authMessage');if(message)message.textContent='Could not connect to Supabase: '+(error.message||'Please reload and try again.');console.warn('Daigaku auth is not configured:',error.message)}}
+function switchLocalWorkspace(user){const nextStore=user?'daigaku.workspace.v1.user.'+user.id:'daigaku.workspace.v1.guest';if(nextStore===STORE)return;save();if(user&&!localStorage.getItem(nextStore)&&!localStorage.getItem('daigaku.guestWorkspaceMigrated')){const guest=localStorage.getItem('daigaku.workspace.v1.guest');if(guest){localStorage.setItem(nextStore,guest);localStorage.setItem('daigaku.guestWorkspaceMigrated','1')}}STORE=nextStore;state=loadState();save();render()}
+function syncAuthProfile(){const name=authUser?.user_metadata?.full_name||authUser?.email?.split('@')[0]||'Sign in / sign up';const card=$('#profileButton');if(card){const strong=$('.profile-copy strong',card),small=$('.profile-copy small',card),avatar=$('.profile-avatar',card);if(strong)strong.textContent=name;if(small)small.textContent=authUser?.email||'Personal account';if(avatar)avatar.textContent=authUser?initials(name):'↗'}const ws=$('.workspace-copy strong');if(ws&&authUser)ws.textContent=name+"'s workspace";const sub=$('.workspace-copy small');if(sub&&authUser)sub.textContent='Signed in · local data';}
+async function signInWithGoogle(){const message=$('#authMessage'),button=$('.auth-google');if(!authClient){if(message)message.textContent='Authentication is not connected. Configure Supabase first.';return}if(button){button.disabled=true;button.textContent='Connecting to Google…'}if(message)message.textContent='';try{const {error}=await authClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error}catch(error){if(message)message.textContent=error.message||'Google sign-in could not start.';if(button){button.disabled=false;button.textContent='Continue with Google'}}}
+async function submitAuth(form){const message=$('#authMessage'),button=$('.auth-submit',form),mode=form.dataset.mode;const values=Object.fromEntries(new FormData(form).entries());if(!authClient){if(message)message.textContent='Authentication is not connected. Configure the Supabase project keys in Vercel before using this form.';return}button.disabled=true;button.textContent=mode==='signup'?'Creating account…':'Signing in…';if(message)message.textContent='';try{if(mode==='signup'){if(values.password.length<8)throw new Error('Use a password with at least 8 characters.');const {data,error}=await authClient.auth.signUp({email:values.email,password:values.password,options:{data:{full_name:values.name.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){toast('Your Daigaku account is ready.');closeModal()}else if(message){message.textContent='Account request received. Check your inbox for a verification link, then return here to sign in.';form.reset()}}else{const {error}=await authClient.auth.signInWithPassword({email:values.email,password:values.password});if(error)throw error;toast('Signed in successfully.');closeModal()}}catch(error){if(message)message.textContent=error.message||'Could not complete authentication. Try again.'}finally{if(button.isConnected){button.disabled=false;button.textContent=mode==='signup'?'Create account':'Sign in'}}}
 
-    if (quoted) throw new Error("The CSV file has an unfinished quoted field.");
-    if (field !== "" || row.length > 0) {
-      row.push(field);
-      rows.push(row);
-      if (rows.length > 5_001) throw new Error("A CSV backup can contain at most 5,000 subject rows.");
-    }
-    return rows;
-  };
-  const write = (items) => {
-    try { localStorage.setItem(KEY, JSON.stringify(items)); return true; }
-    catch { return false; }
-  };
-  let subjects = read();
-  let editingIndex = null;
+function settingsPage(){return header('Make it yours.','Your preferences, your records and your control.',btn('Take the tour','start-tutorial','secondary')+btn('Export workspace','export-data','primary'))+'<div class="settings-layout"><div class="panel settings-nav"><button class="active" data-action="settings-tab" data-tab="appearance">Appearance</button><button data-action="settings-tab" data-tab="workspace">Workspace</button><button data-action="settings-tab" data-tab="data">Data & privacy</button><button data-action="settings-tab" data-tab="accessibility">Accessibility</button></div><section class="panel settings-content" id="settingsContent">'+settingsContent('appearance')+'</section></div>'}
+function settingsContent(tab){if(tab==='appearance')return '<h2>Appearance</h2><p>Daigaku uses a restrained monochrome palette across the workspace.</p><div class="settings-row"><div><strong>Dark appearance</strong><p>Switch to a lower-light interface.</p></div><button class="switch" role="switch" aria-checked="'+(state.preferences.dark?'true':'false')+'" data-action="setting-dark" aria-label="Dark appearance"></button></div><div class="settings-row"><div><strong>Colour system</strong><p>Black, white and neutral greys. Accent colours are intentionally disabled.</p></div><span class="mono-swatch" aria-label="Monochrome palette"><i></i><i></i><i></i><i></i></span></div><div class="settings-row"><div><strong>Reset appearance</strong><p>Restore the monochrome default.</p></div><button class="button secondary small" data-action="reset-theme">Reset</button></div>';
+if(tab==='workspace')return '<h2>Workspace settings</h2><p>Update the details used throughout your academic workspace.</p><form class="modal-form" id="profileForm"><div class="form-field"><label for="profileName">Display name</label><input id="profileName" name="name" value="'+esc(state.profile.name)+'" required></div><div class="form-field"><label for="institution">Institution / university</label><input id="institution" name="institution" value="'+esc(state.profile.institution)+'" placeholder="Your university"></div><div class="form-field"><label for="term">Current term</label><input id="term" name="term" value="'+esc(state.profile.term)+'" required></div><button class="button primary" type="submit">Save workspace</button></form><div class="settings-row"><div><strong>Starter data</strong><p>Reset the example workspace to its original state.</p></div><button class="button secondary small" data-action="reset-demo">Reset demo</button></div>';
+if(tab==='data')return '<h2>Data & privacy</h2><p>Understand where your records live and keep a copy whenever you need one.</p><div class="settings-row"><div><strong>Import a workspace backup</strong><p>Preview a Daigaku JSON export before replacing this browser workspace. Your current data is downloaded as a backup first.</p></div><button class="button secondary small" data-action="import-workspace">Import JSON</button></div><div class="settings-row"><div><strong>Export all records</strong><p>Download your workspace as a JSON file that you can keep or use as a backup.</p></div><button class="button secondary small" data-action="export-data">Export JSON</button></div><div class="settings-row"><div><strong>Export subjects as CSV</strong><p>Download subject names, credits, marks and attendance totals in a spreadsheet-friendly format.</p></div><button class="button secondary small" data-action="export-csv">Export CSV</button></div><div class="settings-row"><div><strong>Clear local workspace</strong><p>Delete the records stored in this browser and return to the starter workspace.</p></div><button class="button secondary small" data-action="reset-demo">Reset data</button></div><div class="feature-note">Current prototype limitation: records are stored in this browser only. Real authentication, cloud backups, tenant isolation, secure server authorization and end-to-end encryption are not implemented yet. Do not store sensitive real-world records here.</div>';
+return '<h2>Accessibility</h2><p>Daigaku aims to support keyboard navigation, readable contrast, reduced motion and assistive technology.</p><div class="settings-row"><div><strong>Reduced motion</strong><p>Reduce non-essential interface transitions and animations.</p></div><button class="switch" role="switch" aria-checked="'+(state.preferences.reduceMotion?'true':'false')+'" data-action="setting-motion" aria-label="Reduced motion"></button></div><div class="accessibility-text">Use Tab to navigate, Enter or Space to activate controls, and Escape to close dialogs. This is an initial accessibility foundation, not a completed WCAG audit. More complex visualizations and builder controls will need dedicated testing.</div>'}
+function render(){currentRoute=routes[currentRoute]?currentRoute:'overview';$('#pageCrumb').textContent=routes[currentRoute];$$('[data-route]').forEach(a=>a.classList.toggle('active',a.dataset.route===currentRoute));const renderers={overview:overviewPage,academics:academicsPage,semesters:semestersPage,planner:plannerPage,study:studyPage,insights:insightsPage,personal:personalPage,subjects:subjectsPage,trackers:trackersPage,settings:settingsPage};$('#pageContent').innerHTML=(renderers[currentRoute]||overviewPage)();$('#pageContent').focus({preventScroll:true});if(currentRoute==='planner')renderCalendar();if(currentRoute==='study')bindResourceSearch();applyPrefs();updateCounts()}
+function bindResourceSearch(){const input=$('#resourceSearch'),filter=$('#resourceFilter');if(!input)return;const update=()=>{const q=input.value.toLowerCase(),type=filter.value;const items=state.resources.filter(r=>(type==='all'||r.type===type)&&(r.title+' '+r.description+' '+r.subject).toLowerCase().includes(q));$('#resourceGrid').innerHTML=resourceCards(items)};input.addEventListener('input',update);filter.addEventListener('change',update)}
+function applyPrefs(){document.body.classList.toggle('dark',!!state.preferences.dark);document.documentElement.style.setProperty('--accent',state.preferences.accent||'#242424');$('#themeToggle').setAttribute('aria-label',state.preferences.dark?'Switch to light appearance':'Switch to dark appearance');$('#themeToggle').textContent=state.preferences.dark?'☼':'◐';if(state.preferences.reduceMotion)document.body.classList.add('reduce-motion');else document.body.classList.remove('reduce-motion')}
+function navigate(route){if(!routes[route])route='overview';if(currentRoute===route){render();return}location.hash=route;currentRoute=route;closeSidebar();render()}
+function openModal(title,eyebrow,content){modalReturnFocus=document.activeElement;$('#modalTitle').textContent=title;$('#modalEyebrow').textContent=eyebrow||'QUICK ACTION';$('#modalBody').innerHTML=content;$('#modalBackdrop').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const first=$('#modalBody input,#modalBody select,#modalBody textarea,#modalBody button');if(first)first.focus()},30)}
+function closeModal(){if($('#modalBackdrop').hidden)return;$('#modalBackdrop').hidden=true;$('#modal').classList.remove('tour-modal','auth-modal');document.body.style.overflow='';if(modalReturnFocus&&modalReturnFocus.focus)modalReturnFocus.focus()}
+function formField(label,name,value,type,required,placeholder){return '<div class="form-field"><label for="f-'+name+'">'+label+'</label><input id="f-'+name+'" name="'+name+'" type="'+(type||'text')+'" value="'+esc(value||'')+'" '+(required?'required':'')+' placeholder="'+esc(placeholder||'')+'"></div>'}
+function selectField(label,name,options,value){return '<div class="form-field"><label for="f-'+name+'">'+label+'</label><select id="f-'+name+'" name="'+name+'">'+options.map(o=>'<option value="'+esc(o.value)+'" '+(o.value===value?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></div>'}
+function modalActions(cancel,submit){return '<div class="modal-actions"><button type="button" class="button secondary" data-action="close-modal">'+(cancel||'Cancel')+'</button><button type="submit" class="button primary">'+(submit||'Save')+'</button></div>'}
+function openTaskForm(){openModal('Add a task','PLANNER', '<form class="modal-form" id="taskForm">'+formField('Task name','title','','text',true,'What needs doing?')+'<div class="form-row">'+formField('Due date','date',localISODate(today),'date',false,'')+selectField('Priority','priority',[{value:'low',label:'Low'},{value:'medium',label:'Medium'},{value:'high',label:'High'}],'medium')+'</div>'+selectField('Related subject','subject',[{value:'',label:'Personal / no subject'}].concat(state.subjects.map(s=>({value:s.name,label:s.name}))), '')+selectField('Type','type',[{value:'Assignment',label:'Assignment'},{value:'Study session',label:'Study session'},{value:'Exam preparation',label:'Exam preparation'},{value:'Personal task',label:'Personal task'}],'Assignment')+modalActions('Cancel','Create task')+'</form>')}
+function openSubjectForm(id){const s=id?byId(state.subjects,id):null;openModal(s?'Edit subject':'Add a subject','ACADEMICS','<form class="modal-form" id="subjectForm" data-id="'+(s?s.id:'')+'">'+formField('Subject name','name',s?s.name:'','text',true,'e.g. Data Structures')+'<div class="form-row">'+formField('Subject code','code',s?s.code:'','text',false,'CS301')+formField('Credits','credits',s?s.credits:3,'number',true,'3')+'</div><div class="form-row">'+formField('Marks (%)','mark',s?s.mark:0,'number',true,'0–100')+selectField('Color','color',[{value:'blue',label:'Blue'},{value:'orange',label:'Orange'},{value:'purple',label:'Purple'},{value:'green',label:'Green'}],s?s.color:'blue')+selectField('Semester','semesterId',[{value:'',label:'Unassigned'}].concat(state.semesters.map(term=>({value:term.id,label:term.name}))),s?s.semesterId:((state.semesters.find(term=>term.active)||state.semesters[0]||{}).id||''))+'</div><div class="form-row">'+formField('Classes attended','attended',s?s.attended:0,'number',true,'0')+formField('Classes held','total',s?s.total:0,'number',true,'0')+'</div>'+formField('Instructor','teacher',s?s.teacher:'','text',false,'Instructor name')+'<p class="form-help">GPA estimate uses a configurable placeholder scale: 90+=10, 80+=9, 70+=8, 60+=7, 50+=6, 40+=5. Configure your university scale before relying on results.</p>'+modalActions('Cancel',s?'Save changes':'Add subject')+'</form>')}
+function openAttendanceForm(id){const options=state.subjects.map(s=>({value:s.id,label:s.name}));if(!options.length){toast('Add a subject first.');return}openModal('Log attendance','ACADEMICS','<form class="modal-form" id="attendanceForm">'+selectField('Subject','subjectId',options,id||options[0].value)+selectField('Session result','result',[{value:'present',label:'Present'},{value:'absent',label:'Absent'}],'present')+formField('Date','date',localISODate(today),'date',true,'')+'<p class="form-help">This updates the subject session totals. The session is stored locally in this browser.</p>'+modalActions('Cancel','Save attendance')+'</form>')}
+function openStudyForm(id){const options=[{value:'',label:'General study'}].concat(state.subjects.map(s=>({value:s.id,label:s.name})));openModal('Log a study session','STUDY','<form class="modal-form" id="studyForm">'+selectField('Subject','subjectId',options,id||'')+'<div class="form-row">'+formField('Duration (minutes)','minutes',25,'number',true,'25')+formField('Date','date',localISODate(today),'date',true,'')+'</div>'+formField('What did you work on?','note','','text',false,'Topic or small win')+modalActions('Cancel','Log session')+'</form>')}
+function openEventForm(){openModal('Add a calendar event','PLANNER','<form class="modal-form" id="eventForm">'+formField('Event title','title','','text',true,'Lecture, exam or focus block')+'<div class="form-row">'+formField('Date','date',selectedCalendarDate||localISODate(today),'date',true,'')+formField('Start time','time','11:00','time',true,'')+'</div>'+selectField('Event type','type',[{value:'Class',label:'Class'},{value:'Exam',label:'Exam'},{value:'Study',label:'Study session'},{value:'Deadline',label:'Deadline'},{value:'Personal',label:'Personal'}],'Class')+modalActions('Cancel','Add event')+'</form>')}
+function openResourceForm(id){const r=id?byId(state.resources,id):null;openModal(r?'Edit resource':'Add a resource','STUDY LIBRARY','<form class="modal-form" id="resourceForm" data-id="'+(r?r.id:'')+'">'+formField('Title','title',r?r.title:'','text',true,'Resource title')+formField('Description','description',r?r.description:'','text',false,'What is this useful for?')+selectField('Type','type',[{value:'Notes',label:'Notes'},{value:'Flashcards',label:'Flashcards'},{value:'Study guide',label:'Study guide'},{value:'PDF',label:'PDF / document'},{value:'Link',label:'External link'}],r?r.type:'Notes')+selectField('Related subject','subject',[{value:'',label:'No subject'}].concat(state.subjects.map(s=>({value:s.name,label:s.name}))),r?r.subject:'')+formField('Item count / link','count',r?r.count:'1 item','text',false,'e.g. 8 pages or https://...')+modalActions('Cancel',r?'Save changes':'Add resource')+'</form>')}
+function openHabitForm(){openModal('Add a personal habit','PERSONAL SPACE','<form class="modal-form" id="habitForm">'+formField('Habit or intention','name','','text',true,'e.g. Read for 20 minutes')+formField('Weekly target (days)','target',4,'number',true,'4')+'<p class="form-help">A habit is an invitation, not a score. You can change or remove it whenever you like.</p>'+modalActions('Cancel','Add habit')+'</form>')}
+function openFlashcardForm(){openModal('Create a flashcard set','STUDY LIBRARY','<form class="modal-form" id="flashcardForm">'+formField('Set title','title','','text',true,'e.g. Java OOP review')+'<div class="form-field"><label for="f-cards">Cards (one question and answer per line, separated by a pipe)</label><textarea id="f-cards" name="cards" required placeholder="What is encapsulation? | Bundling data and methods in one unit.\nWhat is inheritance? | Reusing behavior from a parent class."></textarea></div><p class="form-help">This creates editable starter flashcards as a resource. Spaced-repetition scheduling will arrive in a later phase.</p>'+modalActions('Cancel','Create set')+'</form>')}
+function quickCreate(){openModal('What would you like to add?','QUICK CREATE','<div class="command-results"><button class="command-item" data-action="add-task"><span class="command-item-icon">☷</span><span><strong>Task</strong><small>Something to finish</small></span></button><button class="command-item" data-action="add-subject"><span class="command-item-icon">▤</span><span><strong>Subject</strong><small>A class or course</small></span></button><button class="command-item" data-action="add-event"><span class="command-item-icon">▦</span><span><strong>Calendar event</strong><small>Class, exam or study block</small></span></button><button class="command-item" data-action="add-resource"><span class="command-item-icon">▧</span><span><strong>Study resource</strong><small>Notes, link or revision material</small></span></button><button class="command-item" data-action="log-study"><span class="command-item-icon">◷</span><span><strong>Study session</strong><small>Record time spent learning</small></span></button><button class="command-item" data-action="log-attendance"><span class="command-item-icon">◉</span><span><strong>Attendance</strong><small>Log a class session</small></span></button></div>')}
+function commandPalette(){openModal('Search and quick actions','COMMAND PALETTE','<div class="command-modal"><div class="command-input-wrap"><span>⌕</span><input id="commandInput" type="search" placeholder="Search records or type an action..." autocomplete="off" aria-label="Search records and actions"><kbd>ESC</kbd></div><div class="command-results" id="commandResults"></div></div>');const input=$('#commandInput');const run=()=>{const q=input.value.trim().toLowerCase();const actions=[['Add a task','Create a task or reminder','add-task','＋'],['Add a subject','Track a course, attendance and marks','add-subject','▤'],['Log attendance','Record a class session','log-attendance','◉'],['Log study time','Record a focused session','log-study','◷'],['Add calendar event','Add a class, exam or focus block','add-event','▦'],['Add study resource','Add notes, a link or study material','add-resource','▧'],['Open academics','View subjects and attendance','route-academics','▤'],['Open planner','View your calendar and tasks','route-planner','▦'],['Open study library','Find notes and revision material','route-study','▧'],['Open insights','Review your recorded progress','route-insights','⌁'],['Open settings','Change appearance and data preferences','route-settings','⚙']];const records=state.subjects.map(s=>({title:s.name,sub:'Subject · '+s.code,route:'academics',icon:'▤'})).concat(state.tasks.map(t=>({title:t.title,sub:'Task · '+(t.subject||'Personal'),route:'planner',icon:'☷'})),state.resources.map(r=>({title:r.title,sub:'Resource · '+r.type,route:'study',icon:'▧'})));const act=actions.filter(a=>(a[0]+' '+a[1]).toLowerCase().includes(q));const rec=records.filter(r=>(r.title+' '+r.sub).toLowerCase().includes(q));$('#commandResults').innerHTML=(act.length?'<div class="command-group-label">Actions & navigation</div>'+act.map(a=>'<button class="command-item" data-action="'+a[2]+'"><span class="command-item-icon">'+a[3]+'</span><span><strong>'+a[0]+'</strong><small>'+a[1]+'</small></span><kbd>↵</kbd></button>').join(''):'')+(rec.length?'<div class="command-group-label">Your records</div>'+rec.slice(0,8).map(r=>'<button class="command-item" data-action="route-'+r.route+'"><span class="command-item-icon">'+r.icon+'</span><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.sub)+'</small></span><kbd>↵</kbd></button>').join(''):'')+(!act.length&&!rec.length?'<div class="empty-state">No matching records. Try a subject, task or action.</div>':'')+'<div class="feature-note">Natural-language AI actions will be added in a later phase. This search runs locally and does not send your records to an AI service.</div>'};input.addEventListener('input',run);run();input.focus()}
+function exportData(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),formatVersion:1,data:state},null,2)],{type:'application/json'});downloadBlob(blob,'daigaku-workspace-'+localISODate(today)+'.json');toast('Workspace export prepared.')}
+function exportCsv(){const rows=[['Subject','Code','Credits','Marks','Grade','Classes attended','Classes held','Attendance percent'],...state.subjects.map(s=>[s.name,s.code,s.credits,s.mark,letterGrade(s.mark),s.attended,s.total,attendancePercent(s)])];const csv=rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'daigaku-subjects.csv');toast('Subject CSV prepared.')}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function resetDemo(){if(!confirm('Reset this browser workspace to the starter example data? Export a backup first if you want to keep your changes.'))return;state=structuredCloneSafe(defaultData);save();closeModal();render();toast('Starter workspace restored.')}
+function closeSidebar(){const wasOpen=$('#sidebar').classList.contains('open');$('#sidebar').classList.remove('open');$('#mobileScrim').classList.remove('visible');const menu=$('#mobileMenu');if(menu){menu.setAttribute('aria-expanded','false');if(wasOpen&&window.matchMedia('(max-width: 900px)').matches)menu.focus()}}
+function action(name,el){const id=el&&el.dataset.id;switch(name){
+case 'route-overview':navigate('overview');break;case 'route-academics':navigate('academics');break;case 'route-semesters':navigate('semesters');break;case 'route-planner':navigate('planner');break;case 'route-study':navigate('study');break;case 'route-insights':navigate('insights');break;case 'route-personal':navigate('personal');break;case 'route-subjects':navigate('subjects');break;case 'route-settings':navigate('settings');break;case 'route-trackers':navigate('trackers');break;
+case 'quick-create':quickCreate();break;case 'add-task':closeModal();openTaskForm();break;case 'add-subject':closeModal();openSubjectForm();break;case 'edit-subject':closeModal();openSubjectForm(id);break;case 'log-attendance':closeModal();openAttendanceForm(id);break;case 'log-study':closeModal();openStudyForm(id);break;case 'add-event':closeModal();openEventForm();break;case 'add-resource':closeModal();openResourceForm();break;case 'edit-resource':closeModal();openResourceForm(id);break;case 'add-habit':closeModal();openHabitForm();break;case 'add-tracker':closeModal();openTrackerForm();break;case 'add-semester':closeModal();openSemesterForm();break;case 'edit-semester':closeModal();openSemesterForm(id);break;case 'set-active-semester':{const target=byId(state.semesters,id);if(target){state.semesters.forEach(s=>s.active=s.id===id);state.profile.term=target.name;save();render();toast(target.name+' is now active.')}break}case 'delete-semester':{const target=byId(state.semesters,id);if(target&&confirm('Delete '+target.name+'? Subjects assigned to it will become unassigned.')){state.subjects.forEach(s=>{if(s.semesterId===id)s.semesterId=''});state.semesters=state.semesters.filter(s=>s.id!==id);if(!state.semesters.some(s=>s.active)&&state.semesters[0])state.semesters[0].active=true;state.profile.term=(state.semesters.find(s=>s.active)||state.semesters[0]||{}).name||'No active semester';save();render();toast('Semester deleted.')}break}case 'edit-tracker':closeModal();openTrackerForm(id);break;case 'add-tracker-record':closeModal();openTrackerRecordForm(id);break;case 'view-tracker':viewTracker(id);break;case 'template-tracker':closeModal();openTrackerForm('',el.dataset.template);break;case 'delete-tracker-record':{const tracker=byId(state.trackers,id);if(tracker){tracker.records=tracker.records.filter(r=>r.id!==el.dataset.record);save();viewTracker(id);toast('Record deleted.')}break}case 'create-flashcards':closeModal();openFlashcardForm();break;case 'close-modal':closeModal();break;
+case 'dismiss-demo':state.preferences.showDemo=false;save();render();break;
+case 'toggle-task':{const t=byId(state.tasks,id);if(t){t.done=!t.done;addActivity((t.done?'Completed ':'Reopened ')+t.title);save();render();toast(t.done?'Task completed.':'Task reopened.')}break}
+case 'select-date':selectedCalendarDate=el.dataset.date;render();break;case 'calendar-prev':calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar();break;case 'calendar-next':calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar();break;
+case 'export-data':exportData();break;case 'export-csv':exportCsv();break;case 'import-workspace':closeModal();$('#workspaceImportInput').click();break;case 'import-confirm':if(pendingImport){exportData();const incoming=pendingImport;const base=structuredCloneSafe(defaultData);state=Object.assign(base,incoming,{profile:Object.assign(base.profile,incoming.profile||{}),preferences:Object.assign(base.preferences,incoming.preferences||{})});['semesters','subjects','tasks','resources','habits','trackers','events','attendanceLog','studySessions','activity'].forEach(k=>{if(!Array.isArray(incoming[k]))state[k]=base[k]});if(state.semesters.length){let activeFound=false;state.semesters.forEach(term=>{if(term.active&&!activeFound)activeFound=true;else term.active=false});if(!activeFound)state.semesters[0].active=true;state.profile.term=(state.semesters.find(term=>term.active)||state.semesters[0]).name}else state.profile.term='No active semester';pendingImport=null;save();closeModal();render();toast('Workspace imported. A backup of the previous data was downloaded.')}break;case 'reset-demo':resetDemo();break;
+case 'settings-tab':$$('[data-action="settings-tab"]').forEach(b=>b.classList.toggle('active',b.dataset.tab===el.dataset.tab));$('#settingsContent').innerHTML=settingsContent(el.dataset.tab);break;
+case 'setting-dark':state.preferences.dark=!state.preferences.dark;save();applyPrefs();if(currentRoute==='settings'){$('#settingsContent').innerHTML=settingsContent('appearance')}toast(state.preferences.dark?'Dark appearance enabled.':'Light appearance enabled.');break;
+case 'setting-motion':state.preferences.reduceMotion=!state.preferences.reduceMotion;save();if(currentRoute==='settings')$('#settingsContent').innerHTML=settingsContent('accessibility');toast('Accessibility preference saved.');break;
+case 'accent':state.preferences.accent=el.dataset.color;save();applyPrefs();$$('.theme-swatch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===el.dataset.color?'true':'false'));toast('Accent color updated.');break;
+case 'reset-theme':state.preferences.dark=false;state.preferences.accent='#242424';applyPrefs();save();$('#settingsContent').innerHTML=settingsContent('appearance');toast('Original appearance restored.');break;
+case 'habit-check':{const h=byId(state.habits,id);if(h){h.days=Math.min(h.target,h.days+1);save();render();toast('Habit check-in saved.')}break}
+case 'personal-insights':state.preferences.includePersonalInsights=!state.preferences.includePersonalInsights;save();render();toast(state.preferences.includePersonalInsights?'Personal habits will appear in insights.':'Personal habits hidden from insights.');break;
+case 'workspaceMenu':toast('Workspace switching is planned for a later phase.');break;case 'addSpace':navigate('trackers');toast('Create a custom tracker for a new part of your workspace.');break;case 'delete-tracker':{const tracker=byId(state.trackers,id);if(tracker&&confirm('Delete the '+tracker.name+' tracker and all of its records? This cannot be undone.')){state.trackers=state.trackers.filter(t=>t.id!==id);addActivity('Deleted tracker: '+tracker.name);save();render();toast('Tracker deleted.')}break}case 'profileButton':case 'accountButton':openAuthModal('signin');break;case 'auth-switch':openAuthModal(el.dataset.mode);break;case 'auth-google':signInWithGoogle();break;case 'auth-signout':if(authClient)authClient.auth.signOut({scope:'local'}).then(({error})=>{if(error)toast(error.message);else{toast('Signed out on this device.');openAuthModal('signin')}});break;case 'start-tutorial':openTutorial();break;case 'tutorial-next':if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;$('#modalBody').innerHTML=tutorialMarkup()}else finishTutorial();break;case 'tutorial-back':tutorialIndex=Math.max(0,tutorialIndex-1);$('#modalBody').innerHTML=tutorialMarkup();break;case 'tutorial-skip':finishTutorial();break;case 'notificationButton':toast('No new notifications. Notification preferences are planned for a later phase.');break;
+default:if(name&&name.startsWith('route-'))navigate(name.slice(6));}
+}
+document.addEventListener('click',function(e){const el=e.target.closest('[data-action]');if(el){e.preventDefault();action(el.dataset.action,el)}});
+document.addEventListener('submit',function(e){const form=e.target;if(!form.id.endsWith('Form'))return;e.preventDefault();if(form.id==='authForm'){submitAuth(form);return}const fd=new FormData(form),v=Object.fromEntries(fd.entries());switch(form.id){
+case 'semesterForm':{if(v.start&&v.end&&v.end<v.start){toast('End date must be on or after the start date.');return}const existing=byId(state.semesters,form.dataset.id);const item={id:existing?existing.id:'sem'+Date.now(),name:v.name.trim(),start:v.start,end:v.end,credits:Math.max(0,Number(v.credits)||0),active:v.active==='yes'};if(item.active)state.semesters.forEach(term=>term.active=false);if(existing)Object.assign(existing,item);else state.semesters.push(item);if(item.active)state.profile.term=item.name;else if(!state.semesters.some(term=>term.active)){state.semesters[0].active=true;state.profile.term=state.semesters[0].name}else state.profile.term=(state.semesters.find(term=>term.active)||state.semesters[0]).name;addActivity((existing?'Updated ':'Added ')+item.name);save();closeModal();navigate('semesters');toast(existing?'Semester updated.':'Semester added.');break}
+case 'taskForm':state.tasks.push({id:'t'+Date.now(),title:v.title.trim(),date:v.date||'',priority:v.priority,subject:v.subject||'',type:v.type,done:false});addActivity('Added task: '+v.title);save();closeModal();navigate('planner');toast('Task added to your planner.');break;
+case 'subjectForm':{const existing=byId(state.subjects,form.dataset.id);const item={id:existing?existing.id:'s'+Date.now(),name:v.name.trim(),code:v.code.trim(),semesterId:v.semesterId||'',credits:Math.max(0,Number(v.credits)||0),teacher:v.teacher.trim(),color:v.color,mark:Math.min(100,Math.max(0,Number(v.mark)||0)),attended:Math.max(0,Number(v.attended)||0),total:Math.max(0,Number(v.total)||0)};if(item.attended>item.total)item.total=item.attended;if(existing)Object.assign(existing,item);else state.subjects.push(item);addActivity((existing?'Updated ':'Added ')+item.name);save();closeModal();render();toast(existing?'Subject updated.':'Subject added.');break}
+case 'attendanceForm':{const s=byId(state.subjects,v.subjectId);if(s){s.total+=1;if(v.result==='present')s.attended+=1;state.attendanceLog.push({id:'at'+Date.now(),subjectId:s.id,result:v.result,date:v.date});addActivity('Logged '+v.result+' for '+s.name);save();closeModal();render();toast('Attendance saved.')}break}
+case 'studyForm':{const mins=Math.max(1,Number(v.minutes)||1);state.studySessions.push({id:'st'+Date.now(),subjectId:v.subjectId||'',minutes:mins,date:v.date,note:v.note.trim()});addActivity('Logged '+mins+' minutes of study');save();closeModal();render();toast('Study session logged.');break}
+case 'eventForm':state.events.push({id:'e'+Date.now(),title:v.title.trim(),date:v.date,time:v.time,type:v.type});addActivity('Added calendar event: '+v.title);selectedCalendarDate=v.date;save();closeModal();navigate('planner');toast('Calendar event added.');break;
+case 'resourceForm':{const existing=byId(state.resources,form.dataset.id);const item={id:existing?existing.id:'r'+Date.now(),title:v.title.trim(),description:v.description.trim(),type:v.type,subject:v.subject,count:v.count||'1 item',color:existing?existing.color:''};if(existing)Object.assign(existing,item);else state.resources.push(item);save();closeModal();navigate('study');toast(existing?'Resource updated.':'Resource added.');break}
+case 'habitForm':state.habits.push({id:'h'+Date.now(),name:v.name.trim(),days:0,target:Math.max(1,Math.min(7,Number(v.target)||4))});save();closeModal();render();toast('Personal habit added.');break;
+case 'trackerForm':{const raw=v.fields.split('\n').map(line=>line.trim()).filter(Boolean);const fields=[];for(const line of raw){const parts=line.split('|').map(x=>x.trim());const name=parts[0];const type=(parts[1]||'text').toLowerCase();if(!name){toast('Each field needs a name.');return}if(!['text','number','date','checkbox'].includes(type)){toast('Unsupported field type: '+type+'. Use text, number, date or checkbox.');return}fields.push({id:'f'+fields.length+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name,type})}if(!fields.length){toast('Add at least one field.');return}if(new Set(fields.map(f=>f.name.toLowerCase())).size!==fields.length){toast('Field names must be unique.');return}const existing=byId(state.trackers,form.dataset.id);if(existing){const oldFields=existing.fields;existing.name=v.name.trim();existing.description=v.description.trim();existing.fields=fields;existing.records=existing.records.map(r=>({id:r.id,createdAt:r.createdAt,values:Object.fromEntries(fields.map(f=>[f.id,oldFields.some(of=>of.name===f.name)?(r.values[oldFields.find(of=>of.name===f.name).id]??''):'']))}))}else state.trackers.push({id:'tr'+Date.now(),name:v.name.trim(),description:v.description.trim(),color:['green','blue','orange','purple'][state.trackers.length%4],fields,records:[]});addActivity((existing?'Updated ':'Created ')+v.name.trim()+' tracker');save();closeModal();navigate('trackers');toast(existing?'Tracker updated.':'Custom tracker created.');break}
+case 'trackerRecordForm':{const tracker=byId(state.trackers,form.dataset.id);if(!tracker)return;const values={};tracker.fields.forEach(f=>{values[f.id]=f.type==='checkbox'?fd.has(f.id):v[f.id]||''});tracker.records.unshift({id:'rec'+Date.now(),createdAt:new Date().toISOString(),values});addActivity('Added a record to '+tracker.name);save();closeModal();navigate('trackers');toast('Tracker record saved.');break}
 
-  function renderDashboard() {
-    const list = $("subject-list");
-    if (!list) return;
-    const count = $("subject-count");
-    const attendance = $("attendance-average");
-    const grades = $("grade-count");
-    if (count) count.textContent = String(subjects.length);
-    const exportButton = $("export-subjects");
-    if (exportButton) exportButton.hidden = subjects.length === 0;
-    const attended = subjects.reduce((sum,s) => sum + s.attended, 0);
-    const total = subjects.reduce((sum,s) => sum + s.total, 0);
-    if (attendance) attendance.textContent = total ? Math.round(attended / total * 100) + "%" : "—";
-    if (grades) grades.textContent = String(subjects.filter(s => s.grade).length);
-    const searchInput = $("subject-search");
-    const query = searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
-    const visibleSubjects = subjects
-      .map((subject, index) => ({ subject, index }))
-      .filter(({ subject }) => !query || subject.name.toLocaleLowerCase().includes(query));
-    list.innerHTML = visibleSubjects.length ? visibleSubjects.map(({ subject: s, index: i }) => {
-      const pct = s.total > 0 ? Math.round(s.attended / s.total * 100) : null;
-      return '<article class="subject-row"><div class="subject-details"><div class="subject-name">'+escapeHtml(s.name)+'</div><div class="subject-meta">'+escapeHtml(s.semester)+' · '+(s.grade ? "Grade: "+escapeHtml(s.grade)+" · " : "")+(pct === null ? "Attendance not added" : escapeHtml(s.attended)+"/"+escapeHtml(s.total)+" classes")+'</div></div><div class="subject-actions" style="display:flex;align-items:center;gap:8px"><span class="attendance">'+(pct === null ? "—" : pct+"%")+'</span><button class="btn secondary" type="button" data-edit="'+i+'" aria-label="Edit '+escapeHtml(s.name)+'" style="padding:7px 9px;font-size:12px">Edit</button><button class="btn secondary" type="button" data-remove="'+i+'" aria-label="Remove '+escapeHtml(s.name)+'" style="padding:7px 9px;font-size:12px">Remove</button></div></article>';
-    }).join("") : query
-      ? '<div class="empty-state">No subjects match your search.</div>'
-      : '<div class="empty-state">No subjects yet. Add your first subject using the form.</div>';
-  }
-
-  function renderSemesters() {
-    const summary = $("semester-summary");
-    if (!summary) return;
-    if (!subjects.length) {
-      summary.innerHTML = '<div class="empty-state">No records yet. Add subjects from the dashboard.</div>';
-      return;
-    }
-    const groups = subjects.reduce((acc, subject) => {
-      const key = subject.semester || "Current semester";
-      (acc[key] ||= []).push(subject);
-      return acc;
-    }, {});
-    const keys = Object.keys(groups).sort((a,b) => a === "Current semester" ? -1 : b === "Current semester" ? 1 : a.localeCompare(b, undefined, {numeric:true}));
-    summary.innerHTML = keys.map(key => {
-      const items = groups[key];
-      const attended = items.reduce((sum,s) => sum + s.attended, 0);
-      const total = items.reduce((sum,s) => sum + s.total, 0);
-      return '<section class="panel semester-group"><div class="semester-card"><div><h3>'+escapeHtml(key)+'</h3><p>'+items.length+' subject'+(items.length===1?"":"s")+' · '+(total ? Math.round(attended/total*100)+"% attendance" : "Attendance not added")+'</p></div><a class="btn secondary" href="dashboard.html">Manage →</a></div><div class="subject-list">'+items.map(s => '<div class="subject-row"><div><div class="subject-name">'+escapeHtml(s.name)+'</div><div class="subject-meta">'+(s.grade ? "Grade: "+escapeHtml(s.grade) : "Grade not recorded")+'</div></div><span class="attendance">'+(s.total ? Math.round(s.attended/s.total*100)+"%" : "—")+'</span></div>').join("")+'</div></section>';
-    }).join("");
-  }
-
-  const form = $("subject-form");
-  if (form) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const data = new FormData(form);
-      const name = String(data.get("name") || "").trim();
-      const attendedRaw = String(data.get("attended") ?? "");
-      const totalRaw = String(data.get("total") ?? "");
-      const attended = Number(attendedRaw), total = Number(totalRaw);
-      const message = $("form-message");
-      const fail = (text) => { if (message) message.textContent = text; };
-      if (!name) return fail("Enter a subject name.");
-      if (!Number.isSafeInteger(attended) || !Number.isSafeInteger(total) || attended < 0 || total < 0) return fail("Enter valid whole numbers for class counts.");
-      if (attended > total) return fail("Classes attended cannot be greater than total classes.");
-      const entry = normalise({name, attended, total, grade:data.get("grade"), semester:data.get("semester")});
-      const duplicateIndex = subjects.findIndex((subject, index) => index !== editingIndex && subject.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase() && subject.semester === entry.semester);
-      if (duplicateIndex !== -1) return fail("That subject already exists in this semester.");
-      const next = subjects.slice();
-      if (editingIndex === null) next.push(entry);
-      else next[editingIndex] = entry;
-      if (!write(next)) return fail("Your browser could not save this. Check that site storage is enabled.");
-      subjects = next;
-      const wasEditing = editingIndex !== null;
-      editingIndex = null;
-      form.reset();
-      const attendedInput = $("attended");
-      const totalInput = $("total");
-      if (attendedInput) attendedInput.value = "0";
-      if (totalInput) totalInput.value = "0";
-      const submit = $("submit-subject");
-      const cancel = $("cancel-edit");
-      if (submit) submit.textContent = "Add subject";
-      if (cancel) cancel.hidden = true;
-      fail(wasEditing ? "Subject updated." : "Subject saved.");
-      renderDashboard();
-      renderSemesters();
-    });
-  }
-
-  const searchInput = $("subject-search");
-  if (searchInput) searchInput.addEventListener("input", renderDashboard);
-
-  const exportButton = $("export-subjects");
-  if (exportButton) exportButton.addEventListener("click", () => {
-    if (!subjects.length) return;
-    const csvCell = (value) => {
-      let text = String(value ?? "");
-      if (/^\s*[=+\-@]/.test(text)) text = "'" + text;
-      return '"' + text.replace(/"/g, '""') + '"';
-    };
-    const rows = [
-      ["Subject", "Semester", "Classes attended", "Total classes", "Attendance", "Grade"],
-      ...subjects.map((subject) => [
-        subject.name,
-        subject.semester,
-        subject.attended,
-        subject.total,
-        subject.total ? Math.round(subject.attended / subject.total * 100) + "%" : "",
-        subject.grade,
-      ]),
-    ];
-    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
-    const download = document.createElement("a");
-    download.href = "data:text/csv;charset=utf-8,\uFEFF" + encodeURIComponent(csv);
-    download.download = "daigaku-subjects.csv";
-    download.hidden = true;
-    document.body.appendChild(download);
-    download.click();
-    download.remove();
-  });
-
-  const importInput = $("import-file");
-  const importButton = $("import-subjects");
-  if (importButton && importInput) {
-    importButton.addEventListener("click", () => importInput.click());
-  }
-  if (importInput) {
-    importInput.addEventListener("change", async (event) => {
-      const input = event.target;
-      const file = input.files?.[0];
-      if (!file) return;
-      const message = $("form-message");
-      const fail = (text) => { if (message) message.textContent = text; };
-      if (Number(file.size) > 1_000_000) {
-        fail("CSV backups must be 1 MB or smaller.");
-        input.value = "";
-        return;
-      }
-
-      try {
-        const rows = parseCsv(await file.text());
-        const header = rows.shift();
-        const expectedHeader = ["Subject", "Semester", "Classes attended", "Total classes", "Attendance", "Grade"];
-        if (!header || expectedHeader.some((value, index) => header[index] !== value) || header.length !== expectedHeader.length) {
-          throw new Error("This is not a Daigaku subject backup CSV.");
-        }
-        if (rows.length > 5_000) {
-          throw new Error("A CSV backup can contain at most 5,000 subject rows.");
-        }
-
-        const existing = new Set(subjects.map((subject) => subject.name.toLocaleLowerCase() + "|" + subject.semester));
-        const next = subjects.slice();
-        let imported = 0;
-        let skipped = 0;
-        for (const row of rows) {
-          if (row.length === 1 && !row[0].trim()) continue;
-          if (row.length !== expectedHeader.length) {
-            skipped += 1;
-            continue;
-          }
-
-          const [rawName, rawSemester, rawAttended, rawTotal, , rawGrade] = row;
-          const name = String(rawName ?? "").trim();
-          const semester = String(rawSemester ?? "").trim();
-          const attended = Number(rawAttended);
-          const total = Number(rawTotal);
-          const grade = String(rawGrade ?? "").trim();
-          const validSemester = isValidSemester(semester);
-          const validCounts = /^\d+$/.test(rawAttended)
-            && /^\d+$/.test(rawTotal)
-            && Number.isSafeInteger(attended)
-            && Number.isSafeInteger(total)
-            && attended <= total;
-
-          const validName = Boolean(name) && name.length <= 70 && !/[\u0000-\u001F\u007F]/.test(name);
-          if (!validName || !validSemester || !validCounts || !ALLOWED_GRADES.has(grade)) {
-            skipped += 1;
-            continue;
-          }
-
-          const duplicateKey = name.toLocaleLowerCase() + "|" + semester;
-          if (existing.has(duplicateKey)) {
-            skipped += 1;
-            continue;
-          }
-          existing.add(duplicateKey);
-          next.push(normalise({ name, semester, attended, total, grade }));
-          imported += 1;
-        }
-
-        if (imported === 0) {
-          fail("No new valid subjects found. Check the CSV rows and existing duplicates.");
-          return;
-        }
-        if (!write(next)) {
-          fail("Your browser could not save the imported records. Check that site storage is enabled.");
-          return;
-        }
-
-        subjects = next;
-        renderDashboard();
-        renderSemesters();
-        fail("Imported " + imported + " subject" + (imported === 1 ? "" : "s")
-          + (skipped ? "; skipped " + skipped + " invalid or duplicate row" + (skipped === 1 ? "" : "s") + "." : "."));
-      } catch (error) {
-        fail(error instanceof Error ? error.message : "Could not read that CSV file.");
-      } finally {
-        input.value = "";
-      }
-    });
-  }
-
-  const list = $("subject-list");
-  if (list) list.addEventListener("click", (event) => {
-    const editButton = event.target.closest("[data-edit]");
-    if (editButton) {
-      const index = Number(editButton.dataset.edit);
-      if (!Number.isInteger(index) || index < 0 || index >= subjects.length || !form) return;
-      const subject = subjects[index];
-      editingIndex = index;
-      $("subject-name").value = subject.name;
-      $("attended").value = String(subject.attended);
-      $("total").value = String(subject.total);
-      $("grade").value = subject.grade;
-      $("semester").value = subject.semester;
-      const submit = $("submit-subject");
-      const cancel = $("cancel-edit");
-      if (submit) submit.textContent = "Save changes";
-      if (cancel) cancel.hidden = false;
-      const message = $("form-message");
-      if (message) message.textContent = "Update the details, then save your changes.";
-      $("subject-name").focus();
-      return;
-    }
-    const button = event.target.closest("[data-remove]");
-    if (!button) return;
-    const index = Number(button.dataset.remove);
-    if (!Number.isInteger(index) || index < 0 || index >= subjects.length) return;
-    if (!window.confirm(`Remove ${subjects[index].name} from your subjects?`)) return;
-    const next = subjects.filter((_,i) => i !== index);
-    if (!write(next)) {
-      const message = $("form-message");
-      if (message) message.textContent = "Could not update browser storage. Try again.";
-      return;
-    }
-    subjects = next;
-    if (editingIndex !== null) {
-      editingIndex = null;
-      if (form) form.reset();
-      const submit = $("submit-subject");
-      const cancel = $("cancel-edit");
-      if (submit) submit.textContent = "Add subject";
-      if (cancel) cancel.hidden = true;
-    }
-    renderDashboard();
-    renderSemesters();
-  });
-  const cancelEdit = $("cancel-edit");
-  if (cancelEdit) cancelEdit.addEventListener("click", () => {
-    editingIndex = null;
-    if (form) form.reset();
-    const attendedInput = $("attended"), totalInput = $("total"), submit = $("submit-subject");
-    if (attendedInput) attendedInput.value = "0";
-    if (totalInput) totalInput.value = "0";
-    if (submit) submit.textContent = "Add subject";
-    cancelEdit.hidden = true;
-    const message = $("form-message");
-    if (message) message.textContent = "Editing cancelled.";
-  });
-  renderDashboard();
-  renderSemesters();
+case 'flashcardForm':{const cards=v.cards.split('\n').map(line=>line.split('|').map(s=>s.trim())).filter(parts=>parts.length>=2&&parts[0]&&parts[1]);if(!cards.length){toast('Add at least one question and answer separated by a pipe.');return}state.resources.push({id:'r'+Date.now(),title:v.title.trim(),description:cards.length+' editable starter flashcards. '+cards.map(c=>c[0]+' → '+c[1]).join(' · '),type:'Flashcards',count:cards.length+' cards',color:'purple',subject:''});save();closeModal();navigate('study');toast('Flashcard set added to your library.');break}
+case 'profileForm':state.profile.name=v.name.trim();state.profile.institution=v.institution.trim();state.profile.term=v.term.trim();save();closeModal();render();toast('Workspace settings saved.');break;
+}});
+$('#searchTrigger').addEventListener('click',commandPalette);
+$('#themeToggle').addEventListener('click',()=>action('setting-dark'));
+$('#notificationButton').addEventListener('click',()=>action('notificationButton'));
+$('#profileButton').addEventListener('click',()=>action('profileButton'));
+$('#workspaceMenu').addEventListener('click',()=>action('workspaceMenu'));
+$('#addSpace').addEventListener('click',()=>action('addSpace'));
+$('#mobileMenu').addEventListener('click',()=>{$('#sidebar').classList.add('open');$('#mobileScrim').classList.add('visible');$('#mobileMenu').setAttribute('aria-expanded','true');const firstLink=$('.primary-nav a');if(firstLink)firstLink.focus()});
+ $('#sidebar').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))closeSidebar()});
+$('#mobileScrim').addEventListener('click',closeSidebar);
+$('#closeModal').addEventListener('click',closeModal);
+$('#workspaceImportInput').addEventListener('change',async function(e){const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;try{const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;const required=['subjects','tasks','resources','events'];if(!required.every(k=>Array.isArray(incoming[k]))||!incoming.profile||typeof incoming.profile!=='object'){toast('That file is not a valid Daigaku workspace export.');return}pendingImport=incoming;openModal('Review workspace import','DATA & PRIVACY','<p class="form-help" style="margin:0 0 16px">You are about to replace the records in this browser with data from <strong>'+esc(file.name)+'</strong>. Review the detected content first. Your current workspace will be downloaded as a backup before the replacement.</p><div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><article class="stat-card"><div class="stat-top">Subjects</div><div class="stat-value">'+incoming.subjects.length+'</div></article><article class="stat-card"><div class="stat-top">Tasks</div><div class="stat-value">'+incoming.tasks.length+'</div></article><article class="stat-card"><div class="stat-top">Resources</div><div class="stat-value">'+incoming.resources.length+'</div></article><article class="stat-card"><div class="stat-top">Events</div><div class="stat-value">'+incoming.events.length+'</div></article></div><div class="feature-note">This import supports Daigaku JSON backups only. It does not merge records from other apps, and this browser prototype cannot verify another account or encrypted backup.</div><div class="modal-actions"><button type="button" class="button secondary" data-action="close-modal">Cancel</button><button type="button" class="button primary" data-action="import-confirm">Back up & replace</button></div>')}catch(err){toast('Could not read that JSON file. Check the file and try again.')}});
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();commandPalette()}if(e.key==='Escape'){closeModal();closeSidebar()}if(e.key==='Tab'&&!$('#modalBackdrop').hidden){const modal=$('#modal');const focusable=$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])',modal).filter(el=>el.offsetParent!==null);if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(!focusable.includes(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}if(e.key==='Enter'&&$('#commandInput')&&document.activeElement===$('#commandInput')){const first=$('#commandResults [data-action]');if(first){e.preventDefault();first.click()}}});
+window.addEventListener('hashchange',()=>{currentRoute=(location.hash||'#overview').slice(1);render()});
+window.addEventListener('online',()=>{$('#syncLabel').textContent='Connection available';$('#syncSub').textContent='Local demo · no cloud sync';});
+window.addEventListener('offline',()=>{$('#syncLabel').textContent='Working offline';$('#syncSub').textContent='Changes stay on this device';});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+let installPrompt=null;
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if(state.preferences.dark)document.body.classList.add('dark');
+if(location.hash==='#dashboard')location.hash='#overview';
+render();
+initAuth();
+if(!state.preferences.tutorialComplete&&!sessionStorage.getItem('daigaku.tour.dismissed'))setTimeout(()=>{if($('#modalBackdrop').hidden)openTutorial()},700);
 })();
