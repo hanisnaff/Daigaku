@@ -3,10 +3,11 @@
 const $=function(sel,root){return (root||document).querySelector(sel)};
 const $$=function(sel,root){return Array.from((root||document).querySelectorAll(sel))};
 const STORE='daigaku.workspace.v1';
+function demoDate(offset){const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()+offset);return localISODate(date)}
 const defaultData={
   profile:{name:'Hitesh Jogeshwari',institution:'My university',program:'Computer Science',term:'Semester 5'},
   preferences:{dark:false,reduceMotion:false,showDemo:true},
-  semesters:[{id:'sem-5',name:'Semester 5',start:'2026-07-01',end:'2026-11-30',active:true,credits:22}],
+  semesters:[{id:'sem-5',name:'Semester 5',start:demoDate(-90),end:demoDate(45),active:true,credits:22}],
   subjects:[
     {id:'s-web',name:'Web Development',code:'CS501',semesterId:'sem-5',credits:4,teacher:'Dr. Mehta',color:'blue',attended:22,total:25,grade:'A',mark:86,goal:90},
     {id:'s-java',name:'Java Programming',code:'CS502',semesterId:'sem-5',credits:4,teacher:'Prof. Sharma',color:'orange',attended:19,total:22,grade:'A',mark:82,goal:85},
@@ -14,10 +15,10 @@ const defaultData={
     {id:'s-cloud',name:'Cloud Computing',code:'CS504',semesterId:'sem-5',credits:3,teacher:'Prof. Rao',color:'green',attended:16,total:20,grade:'B+',mark:78,goal:85}
   ],
   tasks:[
-    {id:'t1',title:'Finish API design notes',subject:'Web Development',date:'2026-10-31',priority:'high',done:false,type:'Assignment'},
-    {id:'t2',title:'Review inheritance & interfaces',subject:'Java Programming',date:'2026-11-02',priority:'medium',done:false,type:'Study session'},
-    {id:'t3',title:'Submit sprint retrospective',subject:'Software Engineering',date:'2026-11-04',priority:'high',done:false,type:'Assignment'},
-    {id:'t4',title:'Cloud computing quiz revision',subject:'Cloud Computing',date:'2026-11-06',priority:'low',done:true,type:'Revision'}
+    {id:'t1',title:'Finish API design notes',subject:'Web Development',date:demoDate(1),priority:'high',done:false,type:'Assignment'},
+    {id:'t2',title:'Review inheritance & interfaces',subject:'Java Programming',date:demoDate(2),priority:'medium',done:false,type:'Study session'},
+    {id:'t3',title:'Submit sprint retrospective',subject:'Software Engineering',date:demoDate(4),priority:'high',done:false,type:'Assignment'},
+    {id:'t4',title:'Cloud computing quiz revision',subject:'Cloud Computing',date:demoDate(6),priority:'low',done:true,type:'Revision'}
   ],
   resources:[
     {id:'r1',title:'Web Development',description:'Lecture notes, HTTP references and frontend revision.',type:'Notes',count:'12 items',color:'',subject:'Web Development'},
@@ -27,10 +28,10 @@ const defaultData={
   habits:[{id:'h1',name:'Read for 20 minutes',days:4,target:5},{id:'h2',name:'Move / stretch',days:3,target:5},{id:'h3',name:'Plan tomorrow',days:5,target:5}],
   trackers:[],
   events:[
-    {id:'e1',title:'Web Development lecture',date:'2026-10-30',time:'11:10',type:'Class'},
-    {id:'e2',title:'Java practice',date:'2026-10-31',time:'17:30',type:'Study'},
-    {id:'e3',title:'API design submission',date:'2026-10-31',time:'23:59',type:'Deadline'},
-    {id:'e4',title:'Software Engineering',date:'2026-11-03',time:'12:00',type:'Class'}
+    {id:'e1',title:'Web Development lecture',date:demoDate(0),time:'11:10',type:'Class'},
+    {id:'e2',title:'Java practice',date:demoDate(1),time:'17:30',type:'Study'},
+    {id:'e3',title:'API design submission',date:demoDate(1),time:'23:59',type:'Deadline'},
+    {id:'e4',title:'Software Engineering',date:demoDate(4),time:'12:00',type:'Class'}
   ],
   attendanceLog:[],
   studySessions:[],
