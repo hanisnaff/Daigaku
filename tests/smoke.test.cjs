@@ -48,6 +48,8 @@ assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shel
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
 assert.ok(worker.includes("daigaku-shell-v2"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
+assert.ok(app.includes('function demoDate(offset)'), 'Fresh demo work should use dates relative to the current day');
+assert.ok(!app.includes("date:'2026-10-31'"), 'Fresh demo tasks must not ship with stale hard-coded dates');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
 
