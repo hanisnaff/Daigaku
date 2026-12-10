@@ -15,3 +15,6 @@
 @media(max-width:680px){.legacy-import-banner{align-items:stretch;flex-direction:column}.legacy-import-banner .button{width:100%}}
 
 .subject-record-main{flex:1;min-width:100px}.subject-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.subject-actions .small-action{padding:6px 7px;font-size:9px}
+
+.overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.overview-stats .stat-card b{font-size:20px}.upcoming-panel{margin-top:24px}
+@media(max-width:680px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-stats .stat-card b{font-size:18px}}
