@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feat/daigaku-phase1-foundation
+      - feat/monochrome-navigation-auth-onboarding
 
 permissions:
   contents: read
