@@ -32,3 +32,5 @@
 @media(max-width:680px){.art-orbit-a{width:330px;height:245px}.art-orbit-b{width:255px;height:340px}.art-circle{width:205px;height:205px}.art-circle span{font-size:92px}.art-word-one{left:2%}.art-word-two{right:-2%}}
 
 .field-error{color:var(--muted);font-size:10px;font-weight:500}
+
+.form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.form-actions .button{min-height:40px}.form-actions .button-secondary{background:var(--surface-2);border-color:var(--line);color:var(--text)}
