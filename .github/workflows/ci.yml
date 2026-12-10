@@ -17,8 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install no dependencies (static app)
-        run: npm install --ignore-scripts --package-lock=false
       - name: Check JavaScript syntax
         run: npm run check:syntax
       - name: Run app smoke tests
