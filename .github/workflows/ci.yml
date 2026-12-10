@@ -13,11 +13,13 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version: 22
+      - name: Install no dependencies (static app)
+        run: npm install --ignore-scripts --package-lock=false
       - name: Check JavaScript syntax
-        run: node --check js/app.js
+        run: npm run check:syntax
       - name: Run app smoke tests
-        run: node --test tests/*.test.mjs
+        run: npm test
