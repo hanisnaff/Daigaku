@@ -35,6 +35,9 @@ for (const icon of manifest.icons) {
 const html = read('index.html');
 const css = read('css/base.css');
 const app = read('js/app.js');
+assert.ok(!app.includes('async async function'), 'Google OAuth handler must not contain a duplicate async declaration');
+assert.ok(app.includes('async function signInWithGoogle()'), 'Google OAuth handler must be async when it awaits the provider call');
+assert.ok(app.includes('profile:Object.assign({},defaultData.profile'), 'Saved workspace profiles must merge with defaults to prevent missing-field render crashes');
 const worker = read('sw.js');
 const renderStart = app.indexOf('function render(){');
 const renderEnd = app.indexOf('function bindResourceSearch', renderStart);
