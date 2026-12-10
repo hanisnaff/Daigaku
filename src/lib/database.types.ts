@@ -598,6 +598,8 @@ export type Database = {
       subjects: {
         Row: {
           attendance_attended: number
+          attendance_baseline_attended: number
+          attendance_baseline_total: number
           attendance_total: number
           code: string | null
           color: string | null
@@ -616,6 +618,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attendance_attended?: number
+          attendance_baseline_attended?: number
+          attendance_baseline_total?: number
           attendance_total?: number
           code?: string | null
           color?: string | null
@@ -633,6 +637,8 @@ export type Database = {
         }
         Update: {
           attendance_attended?: number
+          attendance_baseline_attended?: number
+          attendance_baseline_total?: number
           attendance_total?: number
           code?: string | null
           color?: string | null
