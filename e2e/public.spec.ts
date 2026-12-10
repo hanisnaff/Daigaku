@@ -1,0 +1,1 @@
+import {expect,test} from "@playwright/test";test("public landing page renders and navigates to sign in",async({page})=>{await page.goto("/");await expect(page.getByRole("heading",{name:/make room for/i})).toBeVisible();await page.getByRole("link",{name:/sign in/i}).click();await expect(page.getByRole("heading",{name:/welcome back/i})).toBeVisible();});
