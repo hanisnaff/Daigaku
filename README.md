@@ -64,7 +64,7 @@ New records are scoped to the authenticated owner. The application uses the Supa
 - Insights calculated from the user's saved records
 - One-time, resumable import of the previous browser-local Daigaku workspace. The importer keeps the original local data and uses stable IDs so interrupted imports can safely resume.
 
-Google sign-in requires the Google provider to be configured in Supabase Auth. Email confirmation and redirect URLs must match the deployed site.
+Google sign-in requires the Google provider to be configured in Supabase Auth. Email confirmation and redirect URLs must match the deployed site. Before opening public registration, enable leaked-password protection in Supabase Auth password security settings.
 
 ## Checks
 
