@@ -4,38 +4,11 @@ const $=function(sel,root){return (root||document).querySelector(sel)};
 const $$=function(sel,root){return Array.from((root||document).querySelectorAll(sel))};
 let STORE='daigaku.workspace.v1.guest';
 const defaultData={
-  profile:{name:'Hitesh Jogeshwari',institution:'My university',program:'Computer Science',term:'Semester 5'},
-  preferences:{dark:false,reduceMotion:false,showDemo:true,includePersonalInsights:false,accent:'#242424',tutorialComplete:false},
-  semesters:[{id:'sem-5',name:'Semester 5',start:'2026-07-01',end:'2026-11-30',active:true,credits:22}],
-  subjects:[
-    {id:'s-web',name:'Web Development',code:'CS501',semesterId:'sem-5',credits:4,teacher:'Dr. Mehta',color:'blue',attended:22,total:25,grade:'A',mark:86,goal:90},
-    {id:'s-java',name:'Java Programming',code:'CS502',semesterId:'sem-5',credits:4,teacher:'Prof. Sharma',color:'orange',attended:19,total:22,grade:'A',mark:82,goal:85},
-    {id:'s-se',name:'Software Engineering',code:'CS503',semesterId:'sem-5',credits:3,teacher:'Dr. Patel',color:'purple',attended:18,total:20,grade:'A+',mark:91,goal:92},
-    {id:'s-cloud',name:'Cloud Computing',code:'CS504',semesterId:'sem-5',credits:3,teacher:'Prof. Rao',color:'green',attended:16,total:20,grade:'B+',mark:78,goal:85}
-  ],
-  tasks:[
-    {id:'t1',title:'Finish API design notes',subject:'Web Development',date:'2026-10-31',priority:'high',done:false,type:'Assignment'},
-    {id:'t2',title:'Review inheritance & interfaces',subject:'Java Programming',date:'2026-11-02',priority:'medium',done:false,type:'Study session'},
-    {id:'t3',title:'Submit sprint retrospective',subject:'Software Engineering',date:'2026-11-04',priority:'high',done:false,type:'Assignment'},
-    {id:'t4',title:'Cloud computing quiz revision',subject:'Cloud Computing',date:'2026-11-06',priority:'low',done:true,type:'Revision'}
-  ],
-  resources:[
-    {id:'r1',title:'Web Development',description:'Lecture notes, HTTP references and frontend revision.',type:'Notes',count:'12 items',color:'',subject:'Web Development'},
-    {id:'r2',title:'Java — OOP review',description:'Classes, interfaces, inheritance and short practice prompts.',type:'Flashcards',count:'24 cards',color:'blue',subject:'Java Programming'},
-    {id:'r3',title:'Software Engineering',description:'SDLC diagrams, requirement notes and exam checklist.',type:'Study guide',count:'8 items',color:'orange',subject:'Software Engineering'}
-  ],
-  habits:[{id:'h1',name:'Read for 20 minutes',days:4,target:5},{id:'h2',name:'Move / stretch',days:3,target:5},{id:'h3',name:'Plan tomorrow',days:5,target:5}],
-  trackers:[],
-  events:[
-    {id:'e1',title:'Web Development lecture',date:'2026-10-30',time:'11:10',type:'Class'},
-    {id:'e2',title:'Java practice',date:'2026-10-31',time:'17:30',type:'Study'},
-    {id:'e3',title:'API design submission',date:'2026-10-31',time:'23:59',type:'Deadline'},
-    {id:'e4',title:'Software Engineering',date:'2026-11-03',time:'12:00',type:'Class'}
-  ],
-  attendanceLog:[],
-  studySessions:[],
-  activity:[{id:'a1',text:'Workspace created',when:'Just now'}]
+  profile:{name:'',institution:'',program:'',term:''},
+  preferences:{dark:false,reduceMotion:false,showDemo:false,includePersonalInsights:false,accent:'#242424',tutorialComplete:false},
+  semesters:[],subjects:[],tasks:[],resources:[],habits:[],trackers:[],events:[],attendanceLog:[],studySessions:[],activity:[]
 };
+
 let state=loadState();
 let currentRoute=(location.hash||'#overview').replace('#','')||'overview';
 let modalReturnFocus=null;
@@ -44,7 +17,7 @@ let selectedCalendarDate=localISODate(new Date());
 const routes={overview:'Overview',academics:'Academics',semesters:'Semesters',planner:'Planner',study:'Study library',insights:'Insights',personal:'Personal life',subjects:'My subjects',trackers:'Custom trackers',settings:'Settings'};
 const today=new Date(); today.setHours(0,0,0,0);
 function localISODate(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
-function loadState(){try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw),source=parsed&&typeof parsed==='object'?parsed:{};const merged=Object.assign(structuredCloneSafe(defaultData),source,{profile:Object.assign({},defaultData.profile,source.profile&&typeof source.profile==='object'?source.profile:{}),preferences:Object.assign({},defaultData.preferences,source.preferences&&typeof source.preferences==='object'?source.preferences:{})});['semesters','subjects','tasks','resources','habits','trackers','events','attendanceLog','studySessions','activity'].forEach(key=>{if(!Array.isArray(merged[key]))merged[key]=structuredCloneSafe(defaultData[key])});if(typeof merged.profile.term!=='string'||!merged.profile.term.trim())merged.profile.term=defaultData.profile.term;if(typeof merged.profile.name!=='string'||!merged.profile.name.trim())merged.profile.name=defaultData.profile.name;const active=merged.semesters.find(s=>s.active)||merged.semesters[0];if(active)merged.subjects.forEach(s=>{if(!s.semesterId)s.semesterId=active.id});return merged}}catch(e){}return structuredCloneSafe(defaultData)}
+function loadState(){try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw),source=parsed&&typeof parsed==='object'?parsed:{};const merged=Object.assign(structuredCloneSafe(defaultData),source,{profile:Object.assign({},defaultData.profile,source.profile&&typeof source.profile==='object'?source.profile:{}),preferences:Object.assign({},defaultData.preferences,source.preferences&&typeof source.preferences==='object'?source.preferences:{})});['semesters','subjects','tasks','resources','habits','trackers','events','attendanceLog','studySessions','activity'].forEach(key=>{if(!Array.isArray(merged[key]))merged[key]=[]});const seeded={semesters:['sem-5'],subjects:['s-web','s-java','s-se','s-cloud'],tasks:['t1','t2','t3','t4'],resources:['r1','r2','r3'],habits:['h1','h2','h3'],events:['e1','e2','e3','e4'],activity:['a1']};Object.keys(seeded).forEach(key=>{merged[key]=merged[key].filter(item=>!seeded[key].includes(item.id))});if(merged.profile.name==='Hitesh Jogeshwari')merged.profile.name='';if(merged.profile.institution==='My university')merged.profile.institution='';if(merged.profile.program==='Computer Science')merged.profile.program='';if(merged.profile.term==='Semester 5')merged.profile.term='';merged.preferences.showDemo=false;const active=merged.semesters.find(x=>x.active)||merged.semesters[0];if(active)merged.subjects.forEach(x=>{if(!x.semesterId)x.semesterId=active.id});return merged}}catch(e){}return structuredCloneSafe(defaultData)}
 function structuredCloneSafe(x){return JSON.parse(JSON.stringify(x))}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));$('#syncLabel').textContent='Saved on this device';$('#syncSub').textContent='Changes stored locally';}catch(e){$('#syncLabel').textContent='Storage unavailable';$('#syncSub').textContent='Export a backup';}updateCounts()}
 function updateCounts(){$('#taskNavCount').textContent=state.tasks.filter(t=>!t.done).length}
