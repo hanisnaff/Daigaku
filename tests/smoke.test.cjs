@@ -33,6 +33,7 @@ for (const icon of manifest.icons) {
 }
 
 const html = read('index.html');
+const css = read('css/base.css');
 const app = read('js/app.js');
 const worker = read('sw.js');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
