@@ -43,7 +43,7 @@
         <div class="sync-status"><span class="status-dot"></span><span><strong id="syncLabel">Saved on this device</strong><small id="syncSub">Offline-ready demo</small></span></div>
         <a href="#settings" class="nav-link" data-route="settings"><span class="nav-icon">⚙</span><span>Settings</span></a>
         <button class="profile-card" id="profileButton">
-          <span class="profile-avatar">HJ</span><span class="profile-copy"><strong>Hitesh Jogeshwari</strong><small>Personal account</small></span><span class="profile-more">···</span>
+          <span class="profile-avatar">HJ</span><span class="profile-copy"><strong>Sign in / sign up</strong><small>Personal account</small></span><span class="profile-more">···</span>
         </button>
       </div>
     </aside>
@@ -59,7 +59,7 @@
         </div>
       </header>
       <div class="page-content" id="pageContent" tabindex="-1"></div>
-      <footer class="app-footer"><span>Daigaku <span class="footer-dot">·</span> made for the way you learn</span><span><span class="status-dot"></span> Your workspace is saved locally</span></footer>
+      <nav class="mobile-bottom-nav" aria-label="Quick navigation"><a href="#overview" data-route="overview"><span>◫</span>Home</a><a href="#academics" data-route="academics"><span>▤</span>Academics</a><a href="#planner" data-route="planner"><span>▦</span>Planner</a><a href="#study" data-route="study"><span>▧</span>Study</a><a href="#personal" data-route="personal"><span>✳</span>Personal</a></nav>\n      <footer class="app-footer"><span>Daigaku <span class="footer-dot">·</span> made for the way you learn</span><span><span class="status-dot"></span> Your workspace is saved locally</span></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="modalBackdrop" hidden>
@@ -70,6 +70,6 @@
   </div>
   <input type="file" id="workspaceImportInput" accept="application/json,.json" hidden aria-label="Choose Daigaku workspace backup">
   <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
-  <script src="js/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>\n  <script src="js/app.js" defer></script>
 </body>
 </html>
