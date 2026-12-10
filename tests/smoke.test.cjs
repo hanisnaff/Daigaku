@@ -36,6 +36,8 @@ const html = read('index.html');
 const css = read('css/base.css');
 const app = read('js/app.js');
 const worker = read('sw.js');
+assert.ok(app.includes("$('[data-route]').forEach"), 'Initial route rendering must iterate all navigation links using the all-elements selector');
+assert.ok(!app.includes("$('[data-route]').forEach"), 'Single-element selectors must not be used as collections');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
@@ -47,7 +49,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v5"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v6"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
