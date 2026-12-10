@@ -302,6 +302,7 @@ export type Database = {
           created_at: string
           description: string
           ends_at: string | null
+          event_type: string
           id: string
           location: string | null
           starts_at: string
@@ -315,6 +316,7 @@ export type Database = {
           created_at?: string
           description?: string
           ends_at?: string | null
+          event_type?: string
           id?: string
           location?: string | null
           starts_at: string
@@ -327,6 +329,7 @@ export type Database = {
           created_at?: string
           description?: string
           ends_at?: string | null
+          event_type?: string
           id?: string
           location?: string | null
           starts_at?: string
@@ -355,6 +358,7 @@ export type Database = {
           priority: string
           status: string
           subject_id: string | null
+          task_type: string
           title: string
           updated_at: string
           user_id: string
@@ -370,6 +374,7 @@ export type Database = {
           priority?: string
           status?: string
           subject_id?: string | null
+          task_type?: string
           title: string
           updated_at?: string
           user_id: string
@@ -384,6 +389,7 @@ export type Database = {
           priority?: string
           status?: string
           subject_id?: string | null
+          task_type?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -434,6 +440,7 @@ export type Database = {
       semesters: {
         Row: {
           created_at: string
+          credits: number
           end_date: string | null
           id: string
           is_active: boolean
@@ -446,6 +453,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          credits?: number
           end_date?: string | null
           id?: string
           is_active?: boolean
@@ -457,6 +465,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          credits?: number
           end_date?: string | null
           id?: string
           is_active?: boolean
@@ -480,6 +489,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          metadata: NonNullable<Json>
           notes: string
           resource_type: string
           storage_path: string | null
@@ -494,6 +504,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          metadata?: NonNullable<Json>
           notes?: string
           resource_type?: string
           storage_path?: string | null
@@ -507,6 +518,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          metadata?: NonNullable<Json>
           notes?: string
           resource_type?: string
           storage_path?: string | null
@@ -596,6 +608,7 @@ export type Database = {
           marks_total: number | null
           name: string
           semester_id: string
+          teacher: string | null
           updated_at: string
           user_id: string
           workspace_id: string
@@ -613,6 +626,7 @@ export type Database = {
           marks_total?: number | null
           name: string
           semester_id: string
+          teacher?: string | null
           updated_at?: string
           user_id: string
           workspace_id: string
@@ -629,6 +643,7 @@ export type Database = {
           marks_total?: number | null
           name?: string
           semester_id?: string
+          teacher?: string | null
           updated_at?: string
           user_id?: string
           workspace_id?: string
