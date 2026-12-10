@@ -35,6 +35,7 @@ for (const icon of manifest.icons) {
 const html = read('index.html');
 const app = read('js/app.js');
 const worker = read('sw.js');
+const css = read('css/base.css');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
@@ -46,7 +47,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v2"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v4"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
@@ -71,3 +72,7 @@ assert.ok(app.includes("$('#sidebar').addEventListener('click'") && app.includes
 assert.ok(app.includes("'habits','trackers','events'"), 'Workspace import must safely restore custom trackers');
 assert.ok(app.includes("if(!activeFound)state.semesters[0].active=true"), 'Imported semesters must retain a valid active term');
 console.log('Daigaku smoke checks passed.');
+
+assert.ok(html.includes('data-action="open-guide"'), 'A visible quick guide must be available from the top bar');
+assert.ok(app.includes('const guideSteps=[') && app.includes("case 'guide-next'") && app.includes("case 'guide-skip'") && app.includes("case 'guide-open-section'"), 'The quick guide must provide navigable steps and a skip action');
+assert.ok(css.includes('Daigaku monochrome system') && css.includes('--accent:#d8d8d8'), 'The app must use the monochrome visual system');
