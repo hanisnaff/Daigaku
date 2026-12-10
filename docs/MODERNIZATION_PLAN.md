@@ -12,14 +12,14 @@ Move Daigaku from a large browser-only prototype to a maintainable, responsive s
 - UI is built by concatenating HTML strings and delegating actions through data-action attributes. Component boundaries, type checking, and isolated UI tests are limited.
 - There are overlapping/legacy root pages and duplicate README casing (README.md and Readme.md).
 - package.json has no app build step or runtime dependencies. Existing CI checks JavaScript syntax and a smoke-test script. tests/app.test.mjs exists but is not wired into the package test command.
-- Three overlapping workflow files exist and should be consolidated after verifying their triggers and checks. The standalone app.test.mjs suite is stale: it targets old subject-form/dashboard markup and is not part of the current npm test command.
+- Three overlapping workflow files existed; the modernization branch consolidates them into one CI workflow. The stale app.test.mjs suite was removed and its migration invariants are covered by the updated smoke test.
 - Keep the current Vercel production app untouched until a replacement preview passes review.
 
 ## Chosen stack
 
 Use stable, widely supported tools rather than adding infrastructure for its own sake:
-- Vite 8.4 + React 19.3 + TypeScript for a component-based SPA with fast development and static-hosting compatibility. Pin exact stable package versions and commit the generated lockfile.
-- Tailwind CSS 4 + shadcn/ui (Radix primitives) + Lucide for consistent accessible UI. Preserve Daigaku's neutral grayscale visual direction.
+- Vite 8 + React 19 + TypeScript for a component-based SPA with fast development and static-hosting compatibility. Top-level versions are pinned by package ranges; generate and commit a lockfile before production promotion.
+- Tailwind CSS 4 + semantic accessible UI components + Lucide for a consistent design system. Preserve Daigaku's neutral grayscale visual direction.
 - React Router for explicit routes and layouts.
 - TanStack Query for server state, loading/error states, cache invalidation, and mutations.
 - Supabase Auth + Postgres + Storage for user-owned persistence and file attachments. Browser code receives only the publishable key.
@@ -73,3 +73,21 @@ Use stable, widely supported tools rather than adding infrastructure for its own
 - CI runs lint, typecheck, unit/component tests, production build and browser E2E checks.
 - Light mode uses white/light grey only; dark mode uses consistent charcoal/grey; active states are clearly distinguishable.
 - Production is not replaced until the preview passes acceptance checks.
+## Implementation status (modernization branch)
+
+Implemented:
+- Vite/React/TypeScript shell, animated splash, text-led public introduction and email/Google auth UI.
+- Responsive grayscale workspace, guided first-use setup and live overview metrics.
+- Connected modules for semesters/subjects/attendance, planner tasks/events, study resources/private uploads/sessions, habits, custom trackers, flashcards and insights.
+- Workspace JSON export and resumable localStorage import with stable IDs; original local data is retained.
+- Generated Supabase database types, typed client and versioned owner-scoped schema migrations.
+- Supabase migrations have been applied to the linked Daigaku project. Application tables have RLS, same-owner relationship constraints, and private Storage policies.
+- Legacy service-worker retirement and cache-control headers to prevent stale app shells from surviving the switch.
+
+Validation:
+- The latest completed CI run passed typecheck, unit tests, migration smoke checks, legacy syntax checks, production build, and Playwright browser tests. Re-run against the exact final branch head before merge.
+- A hosted preview build has not yet been completed. Vercel's free daily deployment API quota is currently exhausted; production remains unchanged.
+- Before public launch, enable Supabase leaked-password protection and configure the Google OAuth provider credentials/redirects. Preview auth redirects also need the exact preview URL allow-listed.
+- Test the local-data import against a real backup and verify two-account data isolation before promoting production.
+
+Do not merge/promote production until the preview is available, reviewed, and all acceptance checks pass.
