@@ -1,15 +1,30 @@
+import {z} from "zod";
 import {getWorkspaceId,requireSupabase,localDateString} from "./workspace";
 type LegacyRow={id?:string;[key:string]:unknown};
 type LegacyData={profile?:Record<string,unknown>;preferences?:Record<string,unknown>;semesters?:LegacyRow[];subjects?:LegacyRow[];tasks?:LegacyRow[];resources?:LegacyRow[];habits?:LegacyRow[];trackers?:LegacyRow[];events?:LegacyRow[];attendanceLog?:LegacyRow[];studySessions?:LegacyRow[];activity?:LegacyRow[]};
 type ImportPlan={sourceKey:string;ids:Record<string,string>};
 const GUEST_KEY="daigaku.workspace.v1.guest";
 const USER_PREFIX="daigaku.workspace.v1.user.";
+const legacyDataSchema=z.object({
+ profile:z.record(z.string(),z.unknown()).optional(),
+ preferences:z.record(z.string(),z.unknown()).optional(),
+ semesters:z.array(z.record(z.string(),z.unknown())).optional(),
+ subjects:z.array(z.record(z.string(),z.unknown())).optional(),
+ tasks:z.array(z.record(z.string(),z.unknown())).optional(),
+ resources:z.array(z.record(z.string(),z.unknown())).optional(),
+ habits:z.array(z.record(z.string(),z.unknown())).optional(),
+ trackers:z.array(z.record(z.string(),z.unknown())).optional(),
+ events:z.array(z.record(z.string(),z.unknown())).optional(),
+ attendanceLog:z.array(z.record(z.string(),z.unknown())).optional(),
+ studySessions:z.array(z.record(z.string(),z.unknown())).optional(),
+ activity:z.array(z.record(z.string(),z.unknown())).optional(),
+}).passthrough();
 function asArray(value:unknown):LegacyRow[]{return Array.isArray(value)?value.filter(x=>x&&typeof x==="object") as LegacyRow[]:[];}
 function localDateTime(date:unknown,time?:unknown){const d=typeof date==="string"?date:"";if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const t=typeof time==="string"&&/^\d{2}:\d{2}$/.test(time)?time:"12:00";const parsed=new Date(d+"T"+t+":00");return Number.isNaN(parsed.getTime())?null:parsed.toISOString();}
 function validUrl(value:unknown){if(typeof value!=="string"||!value.trim())return null;try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:"?u.toString():null;}catch{return null;}}
 function makePlan(userId:string,sourceKey:string,data:LegacyData):ImportPlan{const key="daigaku.cloudImport.plan.v1."+userId;const existing=localStorage.getItem(key);if(existing){try{const parsed=JSON.parse(existing) as ImportPlan;if(parsed.sourceKey===sourceKey&&parsed.ids)return parsed;}catch{}}const ids:Record<string,string>={};for(const [collection,rows] of Object.entries(data)){if(Array.isArray(rows)){for(const row of rows as LegacyRow[]){if(row&&typeof row==="object"){const old=String(row.id??collection+"-"+Object.keys(ids).length);ids[collection+":"+old]=crypto.randomUUID();}}}}const plan={sourceKey,ids};localStorage.setItem(key,JSON.stringify(plan));return plan;}
 export function hasLegacyWorkspace(userId:string){return Boolean(localStorage.getItem(USER_PREFIX+userId)||localStorage.getItem(GUEST_KEY));}
-export async function importLegacyWorkspace(userId:string):Promise<{imported:number;sourceKey:string}>{const marker="daigaku.cloudImport.complete.v1."+userId;if(localStorage.getItem(marker))return {imported:0,sourceKey:"already-imported"};const sourceKey=localStorage.getItem(USER_PREFIX+userId)?USER_PREFIX+userId:GUEST_KEY;const raw=localStorage.getItem(sourceKey);if(!raw)throw new Error("No local Daigaku workspace was found in this browser.");let data:LegacyData;try{data=JSON.parse(raw) as LegacyData;}catch{throw new Error("The local workspace data could not be read. Export a backup before trying again.");}if(!data||typeof data!=="object")throw new Error("The local workspace format is not recognised.");const plan=makePlan(userId,sourceKey,data);const id=(collection:string,old:unknown)=>{const key=collection+":"+String(old??"");if(!plan.ids[key]){plan.ids[key]=crypto.randomUUID();localStorage.setItem("daigaku.cloudImport.plan.v1."+userId,JSON.stringify(plan));}return plan.ids[key];};const db=requireSupabase();const workspaceId=await getWorkspaceId(userId);let imported=0;
+export async function importLegacyWorkspace(userId:string):Promise<{imported:number;sourceKey:string}>{const marker="daigaku.cloudImport.complete.v1."+userId;if(localStorage.getItem(marker))return {imported:0,sourceKey:"already-imported"};const sourceKey=localStorage.getItem(USER_PREFIX+userId)?USER_PREFIX+userId:GUEST_KEY;const raw=localStorage.getItem(sourceKey);if(!raw)throw new Error("No local Daigaku workspace was found in this browser.");let data:LegacyData;try{data=legacyDataSchema.parse(JSON.parse(raw)) as LegacyData;}catch{throw new Error("The local workspace data could not be read. Export a backup before trying again.");}if(!data||typeof data!=="object")throw new Error("The local workspace format is not recognised.");const plan=makePlan(userId,sourceKey,data);const id=(collection:string,old:unknown)=>{const key=collection+":"+String(old??"");if(!plan.ids[key]){plan.ids[key]=crypto.randomUUID();localStorage.setItem("daigaku.cloudImport.plan.v1."+userId,JSON.stringify(plan));}return plan.ids[key];};const db=requireSupabase();const workspaceId=await getWorkspaceId(userId);let imported=0;
 const semesters=asArray(data.semesters);const subjects=asArray(data.subjects);const tasks=asArray(data.tasks);const events=asArray(data.events);const resources=asArray(data.resources);const sessions=asArray(data.studySessions);const habits=asArray(data.habits);const trackers=asArray(data.trackers);const attendance=asArray(data.attendanceLog);
 const semRows=semesters.map((s,i)=>({id:id("semesters",s.id??"semesters-"+i),workspace_id:workspaceId,user_id:userId,name:String(s.name??"Semester").slice(0,100),start_date:typeof s.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.start)?s.start:null,end_date:typeof s.end==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.end)?s.end:null,credits:Math.max(0,Math.min(500,Number(s.credits)||0)),is_active:Boolean(s.active)}));
 if(!semRows.length&&subjects.length)semRows.push({id:id("semesters","__import_fallback__"),workspace_id:workspaceId,user_id:userId,name:"Imported semester",start_date:null,end_date:null,is_active:true});
