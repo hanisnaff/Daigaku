@@ -47,7 +47,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v4"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v5"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
@@ -66,6 +66,9 @@ assert.ok(app.includes("addActivity((existing?'Updated ':'Added ')+item.name)"),
 assert.ok(html.includes('role="dialog" aria-modal="true"'), 'Dialogs must expose accessible dialog semantics');
 assert.ok(app.includes("e.key==='Tab'&&!$('#modalBackdrop').hidden"), 'Keyboard focus must remain inside an open dialog');
 assert.ok(html.includes('aria-controls="sidebar" aria-expanded="false"'), 'Mobile menu must expose its controlled navigation state');
+assert.ok(html.includes('id="accountButton" data-action="accountButton"'), 'Header account shortcut must invoke the account action');
+assert.ok(html.includes('class="mobile-bottom-nav"'), 'Mobile quick navigation must be present in the app shell');
+assert.ok(css.includes('--accent:#242424') || css.includes('--accent: #242424'), 'Primary accent should remain neutral monochrome');
 assert.ok(app.includes("menu.setAttribute('aria-expanded','false')"), 'Closing the mobile navigation must reset its expanded state');
 assert.ok(app.includes("if(wasOpen&&window.matchMedia('(max-width: 900px)').matches)menu.focus()"), 'Closing mobile navigation must return focus to the menu button');
 assert.ok(app.includes("$('#sidebar').addEventListener('click'") && app.includes("closeSidebar()"), 'Selecting a sidebar route must close the mobile navigation');
