@@ -6,19 +6,20 @@ Move Daigaku from a large browser-only prototype to a maintainable, responsive s
 ## Audit baseline (main at e0da229)
 
 - Static HTML/CSS/vanilla JavaScript application. The main UI logic is one approximately 90 KB js/app.js file; the main stylesheet is approximately 64 KB.
-- Supabase currently handles authentication only. Academic, planner, study, habit, tracker, and profile data remain in browser localStorage, partitioned by user ID. Signing in on another device does not restore those records.
+- Supabase currently handles authentication only. The linked project is active but has no public application tables and no recorded migrations. Academic, planner, study, habit, tracker, and profile data remain in browser localStorage, partitioned by user ID. Signing in on another device does not restore those records.
+- Supabase security advisor reports leaked-password protection is disabled. Enable it before opening public account registration.
 - Guest-to-user migration copies local data once, but there is no database-backed sync or cross-device conflict strategy.
 - UI is built by concatenating HTML strings and delegating actions through data-action attributes. Component boundaries, type checking, and isolated UI tests are limited.
 - There are overlapping/legacy root pages and duplicate README casing (README.md and Readme.md).
 - package.json has no app build step or runtime dependencies. Existing CI checks JavaScript syntax and a smoke-test script. tests/app.test.mjs exists but is not wired into the package test command.
-- Three workflow files exist and should be consolidated after verifying their triggers and checks.
+- Three overlapping workflow files exist and should be consolidated after verifying their triggers and checks. The standalone app.test.mjs suite is stale: it targets old subject-form/dashboard markup and is not part of the current npm test command.
 - Keep the current Vercel production app untouched until a replacement preview passes review.
 
 ## Chosen stack
 
 Use stable, widely supported tools rather than adding infrastructure for its own sake:
-- Vite + React + TypeScript for a component-based SPA with fast development and static-hosting compatibility.
-- Tailwind CSS + shadcn/ui (Radix primitives) + Lucide for consistent accessible UI. Preserve Daigaku's neutral grayscale visual direction.
+- Vite 8.4 + React 19.3 + TypeScript for a component-based SPA with fast development and static-hosting compatibility. Pin exact stable package versions and commit the generated lockfile.
+- Tailwind CSS 4 + shadcn/ui (Radix primitives) + Lucide for consistent accessible UI. Preserve Daigaku's neutral grayscale visual direction.
 - React Router for explicit routes and layouts.
 - TanStack Query for server state, loading/error states, cache invalidation, and mutations.
 - Supabase Auth + Postgres + Storage for user-owned persistence and file attachments. Browser code receives only the publishable key.
@@ -48,7 +49,7 @@ Use stable, widely supported tools rather than adding infrastructure for its own
 - Every persisted record must have an owner (user_id), timestamps, foreign keys and appropriate indexes.
 - Enable Row Level Security on every exposed table. Policies must scope SELECT, INSERT, UPDATE and DELETE to auth.uid() = user_id; UPDATE policies must include both USING and WITH CHECK.
 - Never use editable user metadata for authorization. Never put service-role or Google client secrets in frontend code.
-- Use migrations checked into the repository. Do not mutate production schema without a reviewed migration and verification query.
+- Use migrations checked into the repository. Do not mutate production schema without a reviewed migration and verification query. New Supabase projects no longer automatically expose newly created public tables through the Data API, so required role grants must be explicit as well as RLS policies.
 - Treat local storage as an intentional offline cache, not the sole source of truth for signed-in accounts.
 - Add a one-time, idempotent importer for existing daigaku.workspace.v1.* localStorage formats. Do not delete local data after upload until the server copy has been read back and verified.
 - Retain export/restore so users control their workspace.
