@@ -223,3 +223,11 @@ body.reduce-motion .splash-brand,body.reduce-motion .splash-screen>p,body.reduce
 .mobile-bottom-nav a span{font-size:18px}
 @media(max-width:900px){.sidebar{box-shadow:15px 0 45px rgba(0,0,0,.2)}}
 @media(max-width:640px){.dashboard-welcome{align-items:flex-start;flex-direction:column;padding-bottom:18px}.welcome-side{width:100%;display:flex;align-items:center;justify-content:space-between}.welcome-side>strong{margin:0 auto 0 8px}.welcome-side .button{min-height:35px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-bottom-nav{margin:0 -15px}.app-footer{padding-left:18px;padding-right:18px}}
+
+@keyframes intro-slide{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes public-header-slide{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.intro-page{animation:intro-slide .72s cubic-bezier(.2,.75,.25,1) both}
+.public-topbar{animation:public-header-slide .55s ease both}
+.public-auth-layout{animation:intro-slide .55s cubic-bezier(.2,.75,.25,1) both}
+@media(prefers-reduced-motion:reduce){.intro-page,.public-topbar,.public-auth-layout{animation:none!important}}
+body.reduce-motion .intro-page,body.reduce-motion .public-topbar,body.reduce-motion .public-auth-layout{animation:none!important}
