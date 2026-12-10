@@ -46,7 +46,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v2"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v4"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
@@ -71,3 +71,15 @@ assert.ok(app.includes("$('#sidebar').addEventListener('click'") && app.includes
 assert.ok(app.includes("'habits','trackers','events'"), 'Workspace import must safely restore custom trackers');
 assert.ok(app.includes("if(!activeFound)state.semesters[0].active=true"), 'Imported semesters must retain a valid active term');
 console.log('Daigaku smoke checks passed.');
+
+assert.ok(html.includes('mobile-bottom-nav'), 'Mobile users must have persistent quick navigation');
+assert.ok(html.includes('@supabase/supabase-js@2.117.3'), 'Auth client must be pinned to a known version');
+assert.ok(app.includes('function openAuthModal(mode)'), 'Sign-in and sign-up UI must be implemented');
+assert.ok(app.includes('signInWithPassword'), 'Login must use the authentication provider');
+assert.ok(app.includes('auth.signUp'), 'Registration must use the authentication provider');
+assert.ok(app.includes("signOut({scope:'local'})"), 'Sign-out must only end the current device session');
+assert.ok(app.includes('function openTutorial()'), 'First-time guided tour must be available');
+assert.ok(app.includes('tutorialComplete:false'), 'First-time tutorial completion must be persisted');
+assert.ok(css.includes('Daigaku monochrome visual system'), 'Theme must use the monochrome design system');
+assert.ok(html.includes('Sign in / sign up'), 'Account entry point must be visible');
+console.log('Monochrome, account and onboarding checks passed.');
