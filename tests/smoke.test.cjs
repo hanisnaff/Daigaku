@@ -55,7 +55,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v7"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v8"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
@@ -103,5 +103,5 @@ assert.ok(app.includes("guided-tour-focus") && css.includes(".guided-tour-card")
 assert.ok(!app.includes("tutorialMarkup") && !app.includes("tutorialSteps"), 'The old text-only tutorial must be removed');
 assert.ok(!app.includes("demo-banner") && !app.includes("reset-demo") && app.includes("case 'clear-workspace'"), 'Demo content must be removed while data clearing returns to an empty workspace');
 assert.ok(html.includes('id="taskNavCount">0'), 'Navigation must not display a fabricated task count');
-assert.ok(worker.includes("daigaku-shell-v7"), 'Service worker cache must refresh for the new onboarding experience');
+assert.ok(worker.includes("daigaku-shell-v8"), 'Service worker cache must refresh for the new onboarding experience');
 console.log('Monochrome, account, empty-workspace and guided-tour checks passed.');
