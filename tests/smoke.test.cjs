@@ -39,6 +39,13 @@ assert.ok(!app.includes('async async function'), 'Google OAuth handler must not 
 assert.ok(app.includes('async function signInWithGoogle()'), 'Google OAuth handler must be async when it awaits the provider call');
 assert.ok(app.includes('profile:Object.assign({},defaultData.profile'), 'Saved workspace profiles must merge with defaults to prevent missing-field render crashes');
 const worker = read('sw.js');
+assert.ok(html.includes('id="publicExperience"') && html.includes('id="appShell" hidden'), 'Public intro must appear before the authenticated workspace');
+assert.ok(app.includes('function bootExperience()') && app.includes('function showIntro()') && app.includes('function showPublicAuth(mode)'), 'Splash, introduction and public authentication stages must exist');
+assert.ok(app.includes('function enterWorkspace()') && app.includes("experienceMode='workspace'"), 'Workspace must only be revealed after authentication');
+assert.ok(app.includes('setTimeout(openTutorial,450)'), 'New authenticated users must be offered the visual feature walkthrough');
+assert.ok(css.includes('.splash-screen') && css.includes('.intro-capabilities') && css.includes('.public-auth-layout'), 'Public intro must have animated splash, text-led capabilities and a separate auth layout');
+assert.ok(!html.includes('dashboard preview') && !html.includes('hero-art'), 'Public introduction must not show a dashboard mockup');
+assert.ok(css.includes('.sidebar{background:#1d1d1c') && css.includes('.mobile-bottom-nav{background:rgba(29,29,28,.97)'), 'Workspace navigation must stand out from the canvas');
 const renderStart = app.indexOf('function render(){');
 const renderEnd = app.indexOf('function bindResourceSearch', renderStart);
 const renderSource = app.slice(renderStart, renderEnd);
@@ -55,7 +62,7 @@ for (const action of ['trackerForm', 'trackerRecordForm', 'semesterForm', 'expor
 }
 assert.ok(worker.includes('APP_SHELL'), 'Service worker must declare an app shell cache');
 assert.ok(worker.includes('skipWaiting'), 'Service worker should support safe activation');
-assert.ok(worker.includes("daigaku-shell-v7"), 'Service worker cache version must change when app-shell assets change');
+assert.ok(worker.includes("daigaku-shell-v8"), 'Service worker cache version must change when app-shell assets change');
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
@@ -103,5 +110,5 @@ assert.ok(app.includes("guided-tour-focus") && css.includes(".guided-tour-card")
 assert.ok(!app.includes("tutorialMarkup") && !app.includes("tutorialSteps"), 'The old text-only tutorial must be removed');
 assert.ok(!app.includes("demo-banner") && !app.includes("reset-demo") && app.includes("case 'clear-workspace'"), 'Demo content must be removed while data clearing returns to an empty workspace');
 assert.ok(html.includes('id="taskNavCount">0'), 'Navigation must not display a fabricated task count');
-assert.ok(worker.includes("daigaku-shell-v7"), 'Service worker cache must refresh for the new onboarding experience');
+assert.ok(worker.includes("daigaku-shell-v8"), 'Service worker cache must refresh for the new onboarding experience');
 console.log('Monochrome, account, empty-workspace and guided-tour checks passed.');
