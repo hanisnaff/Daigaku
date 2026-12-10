@@ -39,6 +39,13 @@ assert.ok(!app.includes('async async function'), 'Google OAuth handler must not 
 assert.ok(app.includes('async function signInWithGoogle()'), 'Google OAuth handler must be async when it awaits the provider call');
 assert.ok(app.includes('profile:Object.assign({},defaultData.profile'), 'Saved workspace profiles must merge with defaults to prevent missing-field render crashes');
 const worker = read('sw.js');
+assert.ok(html.includes('id="publicExperience"') && html.includes('id="appShell" hidden'), 'Public intro must appear before the authenticated workspace');
+assert.ok(app.includes('function bootExperience()') && app.includes('function showIntro()') && app.includes('function showPublicAuth(mode)'), 'Splash, introduction and public authentication stages must exist');
+assert.ok(app.includes('function enterWorkspace()') && app.includes("experienceMode='workspace'"), 'Workspace must only be revealed after authentication');
+assert.ok(app.includes('setTimeout(openTutorial,450)'), 'New authenticated users must be offered the visual feature walkthrough');
+assert.ok(css.includes('.splash-screen') && css.includes('.intro-capabilities') && css.includes('.public-auth-layout'), 'Public intro must have animated splash, text-led capabilities and a separate auth layout');
+assert.ok(!html.includes('dashboard preview') && !html.includes('hero-art'), 'Public introduction must not show a dashboard mockup');
+assert.ok(css.includes('.sidebar{background:#1d1d1c') && css.includes('.mobile-bottom-nav{background:rgba(29,29,28,.97)'), 'Workspace navigation must stand out from the canvas');
 const renderStart = app.indexOf('function render(){');
 const renderEnd = app.indexOf('function bindResourceSearch', renderStart);
 const renderSource = app.slice(renderStart, renderEnd);
