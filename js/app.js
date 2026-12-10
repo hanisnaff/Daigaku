@@ -129,6 +129,7 @@ case 'quick-create':quickCreate();break;case 'add-task':closeModal();openTaskFor
 case 'dismiss-demo':state.preferences.showDemo=false;save();render();break;
 case 'open-guide':openGuide(0);break;
 case 'guide-prev':openGuide(guideIndex-1);break;
+case 'guide-open-section':closeModal();navigate(el.dataset.route);break;
 case 'guide-next':if(guideIndex===guideSteps.length-1){closeModal();toast('You are ready to use Daigaku.')}else openGuide(guideIndex+1);break;
 case 'guide-skip':closeModal();break;
 case 'toggle-task':{const t=byId(state.tasks,id);if(t){t.done=!t.done;addActivity((t.done?'Completed ':'Reopened ')+t.title);save();render();toast(t.done?'Task completed.':'Task reopened.')}break}
