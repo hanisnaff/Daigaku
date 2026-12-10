@@ -50,6 +50,9 @@ assert.ok(worker.includes("daigaku-shell-v2"), 'Service worker cache version mus
 assert.ok(app.includes('function localISODate(date)'), 'Planner dates must use local calendar dates, not UTC conversion');
 assert.ok(app.includes('let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1)'), 'Planner should open on the current month');
 assert.ok(app.includes('let selectedCalendarDate=localISODate(new Date())'), 'Planner should select today on startup');
+assert.ok(app.includes('h.checkIns.includes(localISODate(today))'), 'Habit cards must show when today has already been logged');
+assert.ok(app.includes('if(h.checkIns.includes(date))'), 'A habit can only be checked in once per local calendar day');
+assert.ok(app.includes('if(!Array.isArray(h.checkIns))h.checkIns=[]'), 'Existing saved habits must be migrated without losing their progress');
 
 // Regression checks for navigation and semester state consistency.
 assert.ok(html.includes('href="#semesters"') && app.includes("semesters:'Semesters'"), 'Semesters must be reachable from navigation');
