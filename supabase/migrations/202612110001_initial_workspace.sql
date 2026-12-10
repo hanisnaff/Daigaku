@@ -289,3 +289,16 @@ drop trigger if exists on_auth_user_created_daigaku on auth.users;
 create trigger on_auth_user_created_daigaku
 after insert on auth.users
 for each row execute procedure public.handle_new_daigaku_user();
+
+-- Backfill a private workspace for accounts that existed before this migration.
+insert into public.profiles (user_id, display_name)
+select id, coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name')
+from auth.users
+on conflict (user_id) do nothing;
+
+insert into public.workspaces (user_id, name)
+select u.id, 'My workspace'
+from auth.users u
+where not exists (select 1 from public.workspaces w where w.user_id = u.id);
+
+grant usage on schema public to authenticated;
