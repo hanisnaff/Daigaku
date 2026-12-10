@@ -36,8 +36,11 @@ const html = read('index.html');
 const css = read('css/base.css');
 const app = read('js/app.js');
 const worker = read('sw.js');
-assert.ok(app.includes("$('[data-route]').forEach"), 'Initial route rendering must iterate all navigation links using the all-elements selector');
-assert.ok(!app.includes("$('#pageCrumb').textContent=routes[currentRoute];$('[data-route]')"), 'The renderer must not call forEach on a single-element query result');
+const renderStart = app.indexOf('function render(){');
+const renderEnd = app.indexOf('function bindResourceSearch', renderStart);
+const renderSource = app.slice(renderStart, renderEnd);
+assert.ok(renderSource.includes(";$$('[data-route]').forEach"), 'Initial route rendering must iterate all navigation links using the all-elements selector');
+assert.ok(!renderSource.includes(";$('[data-route]').forEach"), 'The renderer must not call forEach on a single-element query result');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
