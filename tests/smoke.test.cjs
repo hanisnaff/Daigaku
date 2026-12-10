@@ -35,6 +35,7 @@ for (const icon of manifest.icons) {
 const html = read('index.html');
 const app = read('js/app.js');
 const worker = read('sw.js');
+const css = read('css/base.css');
 for (const id of ['pageContent', 'modalBackdrop', 'workspaceImportInput', 'toastRegion']) {
   assert.ok(html.includes(`id="${id}"`), `HTML is missing required mount/control: ${id}`);
 }
@@ -73,5 +74,5 @@ assert.ok(app.includes("if(!activeFound)state.semesters[0].active=true"), 'Impor
 console.log('Daigaku smoke checks passed.');
 
 assert.ok(html.includes('data-action="open-guide"'), 'A visible quick guide must be available from the top bar');
-assert.ok(app.includes('const guideSteps=[') && app.includes("case 'guide-next'") && app.includes("case 'guide-skip'"), 'The quick guide must provide navigable steps and a skip action');
+assert.ok(app.includes('const guideSteps=[') && app.includes("case 'guide-next'") && app.includes("case 'guide-skip'") && app.includes("case 'guide-open-section'"), 'The quick guide must provide navigable steps and a skip action');
 assert.ok(css.includes('Daigaku monochrome system') && css.includes('--accent:#d8d8d8'), 'The app must use the monochrome visual system');
