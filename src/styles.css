@@ -72,3 +72,73 @@
  .page-heading p{font-size:14px}
  .panel-heading h2{font-size:17px}
 }
+
+
+/* New Daigaku tools */
+.tools-page{gap:20px}
+.tools-page .data-panel{min-width:0}
+.timetable-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.timetable-day{display:flex;flex-direction:column;gap:10px}
+.timetable-entry{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.timetable-entry b,.week-item strong{font-size:13px;font-weight:800}
+.timetable-entry small,.week-item small{font-size:11px;color:var(--muted)}
+.timetable-entry .small-action{justify-self:start;margin-top:4px}
+.focus-panel{max-width:620px;margin:0 auto;padding:28px}
+.focus-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.preset-active{background:var(--strong);color:var(--bg);border-color:var(--strong)}
+.focus-clock{margin:25px 0 8px;text-align:center;font:800 clamp(64px,14vw,104px)/1 Manrope,sans-serif;letter-spacing:-5px;font-variant-numeric:tabular-nums}
+.focus-panel>.muted{text-align:center}
+.focus-panel .form-actions{justify-content:center}
+.focus-panel .field-label{font-size:13px;font-weight:700;color:var(--text)}
+.focus-panel .field-label input{height:48px;font-size:15px}
+.global-search{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 18px;border:2px solid var(--strong);border-radius:12px;background:var(--surface);color:var(--muted)}
+.global-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:16px}
+.global-search input::placeholder{color:var(--muted)}
+.gpa-result{display:grid;justify-items:center;gap:8px;padding:28px;margin:18px 0;border-radius:13px;background:var(--strong);color:var(--bg)}
+.gpa-result span{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.75}
+.gpa-result strong{font:800 64px/1 Manrope,sans-serif;letter-spacing:-3px}
+.gpa-result small{font-size:12px;opacity:.75}
+.week-planner{overflow:hidden}
+.week-planner-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.week-planner-head .panel-heading{margin:0}
+.week-planner-head .form-actions{align-items:center}
+.week-planner-head .form-actions b{font-size:12px}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:15px}
+.week-day{min-height:130px;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.week-day> b{font-size:12px}
+.week-day>small{font-size:10px;color:var(--muted)}
+.week-item{display:grid;gap:4px;padding:7px;border-radius:7px;background:var(--surface-2);overflow-wrap:anywhere}
+.week-item strong{font-size:10px}
+.week-item small{font-size:9px}
+.week-task{border-left:3px solid var(--strong)}
+.week-empty{margin-top:5px}
+.today-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.today-actions .small-action{font-size:11px}
+.sidebar .side-nav{overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+@media(max-width:900px){
+ .workspace-content{padding:32px 22px 55px}
+ .sidebar{width:230px}
+ .workspace-main{margin-left:230px}
+ .week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .workspace-content{padding:22px 15px 42px}
+ .workspace-topbar{height:58px;padding:0 15px}
+ .page-heading{align-items:flex-start;flex-direction:column;gap:14px}
+ .page-heading>.button,.page-heading>button{width:100%}
+ .timetable-grid{grid-template-columns:1fr}
+ .week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .week-day{min-height:110px}
+ .week-planner-head{align-items:flex-start;flex-direction:column}
+ .week-planner-head .form-actions{width:100%;flex-wrap:wrap}
+ .week-planner-head .form-actions b{flex:1;text-align:center}
+ .focus-panel{padding:20px 16px}
+ .focus-clock{font-size:76px}
+ .tools-page .stack-form .planner-form{grid-template-columns:1fr 1fr}
+ .tools-page .form-actions>.button{flex:1}
+ .global-search{min-height:56px;padding:0 12px}
+ .global-search input{font-size:14px}
+ .gpa-result strong{font-size:54px}
+ .today-actions>*{flex:1;text-align:center;justify-content:center}
+ .sidebar .side-nav{padding-bottom:15px}
+}
