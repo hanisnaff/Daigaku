@@ -293,3 +293,45 @@
   .planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .planner-form>*{min-width:0}
 }
+
+
+/* Phase 7 — advanced planner */
+.planner-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.planner-overdue-stat b,.planner-overdue-label{color:#b65b54}
+.planner-form-advanced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.planner-form-advanced>input,.planner-form-advanced>select{width:100%;min-width:0}
+.planner-form-advanced>textarea{grid-column:1/-1;width:100%;min-width:0;min-height:76px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;resize:vertical}
+.planner-quick-dates{grid-column:1/-1;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.planner-quick-dates>span{margin-right:3px;color:var(--muted);font-size:11px;font-weight:650}
+.planner-form-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.planner-form-actions .button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.planner-list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.planner-list-heading .panel-heading{margin-bottom:10px}
+.planner-search{display:flex;align-items:center;gap:8px;min-width:190px;max-width:280px;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--bg)}
+.planner-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px}
+.planner-filters{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 10px}
+.planner-filter-active{background:var(--strong);border-color:var(--strong);color:var(--bg)}
+.planner-task-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.planner-task-actions .small-action{display:inline-flex;align-items:center;gap:5px}
+.planner-task-description{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.planner-overdue-label{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;font-weight:750}
+.planner-empty{display:grid;justify-items:center;gap:7px;padding:30px 12px;color:var(--muted);text-align:center}
+.planner-empty b{color:var(--text);font-size:13px}
+.planner-empty span{font-size:11px}
+.week-day-today{border-color:var(--strong);box-shadow:inset 0 2px var(--strong)}
+@media(max-width:680px){
+ .planner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .planner-form-advanced{grid-template-columns:minmax(0,1fr)}
+ .planner-form-advanced>textarea,.planner-quick-dates,.planner-form-actions{grid-column:1}
+ .planner-quick-dates{gap:6px}
+ .planner-quick-dates>span{width:100%}
+ .planner-form-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .planner-list-heading{align-items:stretch}
+ .planner-search{width:100%;max-width:none}
+ .planner-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .planner-filters .small-action{justify-content:center;min-width:0;padding:7px 5px;font-size:10px}
+ .planner-task-actions{width:100%;padding-left:28px}
+ .planner-task-actions .small-action{flex:1;justify-content:center}
+ .planner-task-actions .icon-button{flex:0 0 36px}
+ .planner-task-description{font-size:12px}
+}
