@@ -144,7 +144,7 @@
 }
 
 
-/* Profile menu and user customization settings */
+/* Sidebar account actions and user customization settings */
 .profile-menu-wrap{position:relative}
 .profile-button{border-radius:9px}
 .profile-button:hover,.profile-button-open{background:var(--surface-2)}
@@ -197,3 +197,14 @@
  .workspace-topbar{width:100%;min-width:0}
  .settings-page,.settings-card{min-width:0;width:100%;max-width:100%}
 }
+
+
+/* Clear, always-visible account actions; no nested profile dropdown. */
+.sidebar-settings-link{min-height:40px;display:flex;align-items:center;gap:10px;padding:0 11px;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;font-weight:700;text-decoration:none}
+.sidebar-settings-link:hover,.sidebar-settings-link.active{background:var(--surface-2);border-color:var(--strong)}
+.profile-area{display:flex;align-items:center;gap:5px;border-top:1px solid var(--line)}
+.profile-area .profile-button{min-width:0;flex:1;border:0}
+.profile-signout-button{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.profile-signout-button:hover{background:var(--surface-2);color:#b34d4d}
+.file-pick{cursor:pointer}
+.file-pick input{max-width:100%}
