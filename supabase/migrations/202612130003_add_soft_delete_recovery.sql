@@ -1,0 +1,10 @@
+alter table public.planner_tasks add column if not exists deleted_at timestamptz;
+alter table public.planner_events add column if not exists deleted_at timestamptz;
+alter table public.study_resources add column if not exists deleted_at timestamptz;
+alter table public.timetable_entries add column if not exists deleted_at timestamptz;
+alter table public.workspace_reminders add column if not exists deleted_at timestamptz;
+create index if not exists planner_tasks_deleted_at_idx on public.planner_tasks(user_id, deleted_at) where deleted_at is not null;
+create index if not exists planner_events_deleted_at_idx on public.planner_events(user_id, deleted_at) where deleted_at is not null;
+create index if not exists study_resources_deleted_at_idx on public.study_resources(user_id, deleted_at) where deleted_at is not null;
+create index if not exists timetable_entries_deleted_at_idx on public.timetable_entries(user_id, deleted_at) where deleted_at is not null;
+create index if not exists workspace_reminders_deleted_at_idx on public.workspace_reminders(user_id, deleted_at) where deleted_at is not null;
