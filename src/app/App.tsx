@@ -54,8 +54,8 @@ export default function App(){
   return()=>{alive=false;data.subscription.unsubscribe();};
  },[]);
 
- if(showSplash)return <div className="splash-screen"><span className="splash-mark">d.</span><span className="splash-word">daigaku</span></div>;
- if(loading)return <div className="boot-screen"><span className="brand-mark">d.</span><p>Preparing your workspace…</p></div>;
+ if(showSplash)return <div className="splash-screen"><span className="splash-mark">D.</span><span className="splash-word">Daigaku</span></div>;
+ if(loading)return <div className="boot-screen"><span className="brand-mark">D.</span><p>Preparing your workspace…</p></div>;
 
  return <Routes>
   <Route path="/" element={session?<Navigate to="/workspace" replace/>:<IntroPage/>}/>
