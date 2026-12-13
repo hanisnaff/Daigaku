@@ -614,6 +614,7 @@ export type Database = {
           color: string | null
           created_at: string
           credits: number
+          grade: string | null
           id: string
           marks_obtained: number | null
           marks_total: number | null
@@ -634,6 +635,7 @@ export type Database = {
           color?: string | null
           created_at?: string
           credits?: number
+          grade?: string | null
           id?: string
           marks_obtained?: number | null
           marks_total?: number | null
@@ -653,6 +655,7 @@ export type Database = {
           color?: string | null
           created_at?: string
           credits?: number
+          grade?: string | null
           id?: string
           marks_obtained?: number | null
           marks_total?: number | null
