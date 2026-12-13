@@ -1,6 +1,6 @@
 import {useMemo,useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {CalendarDays,Plus,Trash2,CheckCircle2,Search,Clock3,AlertCircle,Edit3,X,Archive,CalendarCheck} from "lucide-react";
+import {CalendarDays,Plus,Trash2,CheckCircle2,Search,AlertCircle,Edit3,X,Archive,CalendarCheck} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
 
