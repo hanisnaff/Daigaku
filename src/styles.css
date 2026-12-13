@@ -335,3 +335,22 @@
  .planner-task-actions .icon-button{flex:0 0 36px}
  .planner-task-description{font-size:12px}
 }
+
+
+/* GPA calculator */
+.gpa-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.gpa-summary-grid>div{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.gpa-summary-grid span,.gpa-summary-grid b{display:block}
+.gpa-summary-grid span{color:var(--muted);font-size:10px}
+.gpa-summary-grid b{margin-top:7px;font:700 19px Manrope,sans-serif}
+.gpa-subject-list{display:grid;gap:12px;margin-top:16px}
+.gpa-subject{padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.gpa-subject-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.gpa-subject-heading b{font-size:13px}
+.gpa-subject-heading span{color:var(--muted);font-size:11px}
+.gpa-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:9px}
+.gpa-input-grid label{display:grid;gap:6px;color:var(--muted);font-size:10px}
+.gpa-input-grid input{width:100%;min-width:0;height:39px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);font-size:12px}
+.gpa-input-grid .button{height:39px;min-height:39px;padding:0 13px;font-size:11px}
+.gpa-subject .progress-track{margin:12px 0 0}
+@media(max-width:620px){.gpa-summary-grid{gap:7px}.gpa-summary-grid>div{padding:10px}.gpa-summary-grid span{font-size:9px}.gpa-summary-grid b{font-size:16px}.gpa-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gpa-input-grid .button{width:100%}.gpa-subject-heading{align-items:flex-start;flex-direction:column;gap:5px}}
