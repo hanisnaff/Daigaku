@@ -182,3 +182,18 @@
  .setting-choice{justify-content:flex-start}
  .setting-select{width:100%}
 }
+
+
+/* Tablet and phone workspace: use the drawer navigation, never reserve desktop sidebar width. */
+@media(max-width:900px){
+ .workspace-main{margin-left:0!important;min-width:0;width:100%}
+ .workspace-shell{width:100%;max-width:100%;overflow-x:clip}
+ .sidebar{width:min(285px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
+ .sidebar.sidebar-open{transform:translateX(0)}
+ .mobile-menu{display:grid;gap:4px;width:35px;height:35px;align-content:center;justify-items:center;border:0;border-radius:8px;background:transparent}
+ .mobile-menu span{width:17px;height:1.5px;background:var(--text)}
+ .sidebar-scrim{display:block;position:fixed;inset:0;z-index:4;border:0;background:#0007}
+ .workspace-content{width:100%;max-width:1240px;min-width:0;margin:0 auto}
+ .workspace-topbar{width:100%;min-width:0}
+ .settings-page,.settings-card{min-width:0;width:100%;max-width:100%}
+}
