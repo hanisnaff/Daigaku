@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {BookOpen,CalendarDays,CheckCircle2,ClipboardList,Plus,Trash2} from "lucide-react";
+import {BookOpen,CalendarDays,ClipboardList,Plus,Trash2} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
 
