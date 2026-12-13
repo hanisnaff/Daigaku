@@ -142,3 +142,43 @@
  .today-actions>*{flex:1;text-align:center;justify-content:center}
  .sidebar .side-nav{padding-bottom:15px}
 }
+
+
+/* Profile menu and user customization settings */
+.profile-menu-wrap{position:relative}
+.profile-button{border-radius:9px}
+.profile-button:hover,.profile-button-open{background:var(--surface-2)}
+.profile-dropdown{position:absolute;left:0;right:0;bottom:calc(100% + 9px);z-index:20;padding:7px;border:1px solid var(--line);border-radius:11px;background:var(--surface);box-shadow:var(--shadow)}
+.profile-dropdown-heading{padding:9px 10px 11px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.profile-dropdown-heading b,.profile-dropdown-heading small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-dropdown-heading b{font-size:11px}
+.profile-dropdown-heading small{margin-top:4px;color:var(--muted);font-size:9px}
+.profile-dropdown>button{width:100%;min-height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left;font-size:11px;font-weight:600;cursor:pointer}
+.profile-dropdown>button:hover{background:var(--surface-2)}
+.profile-dropdown-divider{height:1px;margin:5px 2px;background:var(--line)}
+.profile-dropdown>button.profile-signout{color:#b34d4d}
+.settings-page{max-width:850px}
+.settings-card{scroll-margin-top:85px}
+.setting-row{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid var(--line)}
+.setting-row>div:first-child b,.setting-row>div:first-child small{display:block}
+.setting-row>div:first-child b{font-size:12px}
+.setting-row>div:first-child small{margin-top:5px;color:var(--muted);font-size:10px;line-height:1.5}
+.setting-choice{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.setting-selected{background:var(--strong);border-color:var(--strong);color:var(--bg)}
+.setting-select{min-width:120px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);font:600 11px inherit}
+.toggle-setting{width:43px;height:25px;flex:0 0 auto;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);cursor:pointer}
+.toggle-setting span{display:block;width:17px;height:17px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.toggle-setting.toggle-on{background:var(--strong);border-color:var(--strong)}
+.toggle-setting.toggle-on span{transform:translateX(17px);background:var(--bg)}
+:root[data-text-size="large"] .workspace-content{font-size:1.07rem}
+:root[data-text-size="large"] .side-nav a,:root[data-text-size="large"] .start-card b,:root[data-text-size="large"] .record-row b{font-size:calc(1em + 1px)}
+:root[data-density="compact"] .data-panel{padding:15px}
+:root[data-density="compact"] .record-row{min-height:46px;padding:6px 0}
+:root[data-density="compact"] .side-nav a{height:38px}
+:root[data-reduce-motion="true"] *,:root[data-reduce-motion="true"] *::before,:root[data-reduce-motion="true"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:680px){
+ .profile-dropdown{bottom:auto;top:calc(100% + 8px);left:0;right:0}
+ .setting-row{align-items:flex-start;flex-direction:column;gap:10px;padding:14px 0}
+ .setting-choice{justify-content:flex-start}
+ .setting-select{width:100%}
+}
