@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {BookOpen,CalendarDays,CheckSquare,CircleHelp,GraduationCap,LayoutDashboard,Layers,LogOut,Moon,Plus,Sun,Target,Timer,Bell,Search,FileText,TableProperties,Settings as SettingsIcon} from "lucide-react";
+import {BookOpen,CalendarDays,CheckSquare,CircleHelp,Download,GraduationCap,LayoutDashboard,Layers,LogOut,Moon,Plus,Sun,Target,Timer,Bell,Search,FileText,TableProperties,Settings as SettingsIcon,UserRound} from "lucide-react";
 import {NavLink,Route,Routes,useNavigate} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
