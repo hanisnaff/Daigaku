@@ -354,3 +354,11 @@
 .gpa-input-grid .button{height:39px;min-height:39px;padding:0 13px;font-size:11px}
 .gpa-subject .progress-track{margin:12px 0 0}
 @media(max-width:620px){.gpa-summary-grid{gap:7px}.gpa-summary-grid>div{padding:10px}.gpa-summary-grid span{font-size:9px}.gpa-summary-grid b{font-size:16px}.gpa-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gpa-input-grid .button{width:100%}.gpa-subject-heading{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* Profile customization */
+.avatar-square{border-radius:9px!important}
+.profile-custom-preview{display:flex;align-items:center;gap:12px;padding:12px 0 18px}
+.profile-custom-preview>div{display:grid;gap:4px}
+.profile-custom-preview b{font-size:13px}
+.profile-custom-preview small{color:var(--muted);font-size:11px}
+.profile-custom-avatar{width:48px;height:48px;font-size:15px}
