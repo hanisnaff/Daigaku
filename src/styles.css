@@ -362,3 +362,5 @@
 .profile-custom-preview b{font-size:13px}
 .profile-custom-preview small{color:var(--muted);font-size:11px}
 .profile-custom-avatar{width:48px;height:48px;font-size:15px}
+
+.profile-picture-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.profile-upload{position:relative;overflow:hidden;cursor:pointer}.profile-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.profile-preset-grid{display:flex;gap:7px;flex-wrap:wrap;max-width:280px}.profile-preset{width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:var(--surface);font-size:19px;cursor:pointer}.profile-preset.setting-selected{outline:2px solid var(--text);outline-offset:2px}.profile-custom-avatar{overflow:hidden}.profile-custom-avatar img,.profile-area .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
