@@ -1,12 +1,11 @@
 import {useEffect,useMemo,useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
-import {Bell,BookOpen,CalendarDays,Clock3,FileText,GraduationCap,Pause,Play,Plus,Search,Trash2,CheckCircle2} from "lucide-react";
+import {Bell,BookOpen,CalendarDays,FileText,Pause,Play,Plus,Search,Trash2} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
 
 type Mode="timetable"|"focus"|"notes"|"reminders"|"search"|"gpa";
 const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const shortDays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const asDb=()=>requireSupabase() as any;
 const fmtTime=(value:string)=>{const [h,m]=value.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});};
 
