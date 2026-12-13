@@ -299,6 +299,7 @@ export type Database = {
       }
       planner_events: {
         Row: {
+          deleted_at: string | null
           created_at: string
           description: string
           ends_at: string | null
@@ -313,6 +314,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          deleted_at?: string | null
           created_at?: string
           description?: string
           ends_at?: string | null
@@ -326,6 +328,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          deleted_at?: string | null
           created_at?: string
           description?: string
           ends_at?: string | null
@@ -350,6 +353,7 @@ export type Database = {
       }
       planner_tasks: {
         Row: {
+          deleted_at: string | null
           completed_at: string | null
           created_at: string
           description: string
@@ -366,6 +370,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          deleted_at?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string
@@ -381,6 +386,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          deleted_at?: string | null
           completed_at?: string | null
           created_at?: string
           description?: string
@@ -487,6 +493,7 @@ export type Database = {
       }
       study_resources: {
         Row: {
+          deleted_at: string | null
           created_at: string
           id: string
           metadata: NonNullable<Json>
@@ -502,6 +509,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          deleted_at?: string | null
           created_at?: string
           id?: string
           metadata?: NonNullable<Json>
@@ -516,6 +524,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          deleted_at?: string | null
           created_at?: string
           id?: string
           metadata?: NonNullable<Json>
