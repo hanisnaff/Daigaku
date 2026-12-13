@@ -34,3 +34,41 @@
 .field-error{color:var(--muted);font-size:10px;font-weight:500}
 
 .form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.form-actions .button{min-height:40px}.form-actions .button-secondary{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+
+
+/* Readability and navigation hierarchy */
+.section-kicker,.eyebrow,.workspace-label{font-size:11px;letter-spacing:1.35px}
+.page-heading p,.feature-placeholder>p,.hero-description{font-size:15px;line-height:1.75}
+.side-nav a{height:48px;font-size:14px;font-weight:650;gap:13px;border-radius:10px}
+.side-nav a.active{font-weight:800;background:var(--active);box-shadow:inset 3px 0 var(--strong)}
+.workspace-label{font-size:10px}
+.breadcrumb{font-size:13px}
+.button{min-height:49px;padding:0 21px;font-size:14px;font-weight:800;border-radius:10px;box-shadow:0 2px 0 #00000012}
+.button-primary{background:var(--strong);color:var(--bg);border:1px solid var(--strong)}
+.button-primary:hover{background:#454a50;box-shadow:0 5px 16px #00000022}
+.button-secondary{font-size:13px;font-weight:750;border-width:1px}
+.small-action{min-height:35px;padding:8px 11px;font-size:12px;font-weight:800}
+.start-card{min-height:108px;border-radius:13px}
+.start-card b{font-size:15px;font-weight:800;color:var(--text)}
+.start-card small{font-size:12px;line-height:1.55}
+.start-icon{width:44px;height:44px}
+.section-heading h2,.panel-heading h2{font-size:18px;font-weight:800}
+.record-row b{font-size:13px;font-weight:750}
+.record-row small{font-size:11px}
+.muted,.form-message{font-size:13px;line-height:1.7}
+.stat-card span,.insight-card small{font-size:12px}
+.stat-card b,.insight-card strong{font-weight:800}
+.feature-card h3{font-size:17px;font-weight:800}
+.feature-card p{font-size:13px;line-height:1.7}
+.splash-mark{font-size:38px;letter-spacing:-2.5px}
+.splash-word{font-size:29px;font-weight:850;letter-spacing:-1.1px}
+@media(max-width:680px){
+ .side-nav a{height:50px;font-size:15px}
+ .button{min-height:50px;font-size:14px}
+ .start-card b{font-size:15px}
+ .start-card small{font-size:12px}
+ .record-row b{font-size:13px}
+ .record-row small{font-size:11px}
+ .page-heading p{font-size:14px}
+ .panel-heading h2{font-size:17px}
+}
