@@ -632,3 +632,32 @@
   .data-panel{padding:16px;border-radius:12px}
   .stats-row,.insight-grid{gap:9px}
 }
+
+
+/* Unified Daigaku identity and profile controls */
+.brand-mark{overflow:hidden}
+.daigaku-symbol{display:block;width:76%;height:76%;color:inherit}
+.daigaku-symbol-hero{width:44%;height:44%}
+.art-circle .daigaku-symbol{width:47%;height:47%;color:var(--bg)}
+.welcome-mark .daigaku-symbol{width:48%;height:48%;color:#f5f6f7;opacity:.95}
+.profile-gallery{margin:0 0 15px auto;padding:15px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);max-width:390px}
+.profile-gallery-heading{display:grid;gap:4px;margin-bottom:12px}
+.profile-gallery-heading b{font-size:12px}
+.profile-gallery-heading small{font-size:10px;color:var(--muted)}
+.profile-preset-grid{max-width:100%;display:grid;grid-template-columns:repeat(6,38px);gap:9px}
+.profile-preset{display:grid;place-items:center;border-color:var(--line);background:var(--surface)}
+.profile-picture-actions .small-action{display:inline-flex;align-items:center;gap:6px}
+.profile-photo-row{align-items:flex-start}
+.username-field{display:flex;align-items:center;gap:7px;min-width:min(260px,48%)}
+.username-field>span{color:var(--muted);font-size:13px;font-weight:700}
+.username-field input{width:100%}
+.profile-custom-avatar{display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
+.profile-custom-avatar img{object-fit:cover}
+.profile-area .avatar:not(:has(img)){display:grid;place-items:center;background:var(--surface-2);color:var(--muted);font-size:0}
+@media(max-width:680px){
+ .profile-photo-row{align-items:flex-start;flex-direction:column}
+ .profile-picture-actions{width:100%}
+ .username-field{width:100%;max-width:none}
+ .profile-gallery{max-width:none;margin-left:0}
+ .profile-preset-grid{grid-template-columns:repeat(6,minmax(32px,38px))}
+}
