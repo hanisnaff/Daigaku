@@ -661,3 +661,71 @@
  .profile-gallery{max-width:none;margin-left:0}
  .profile-preset-grid{grid-template-columns:repeat(6,minmax(32px,38px))}
 }
+
+
+/* Premium monochrome workspace refinement */
+.workspace-shell{background:radial-gradient(ellipse at 78% 0%,color-mix(in srgb,var(--surface-2) 68%,transparent),transparent 38rem),var(--bg)}
+.sidebar{background:color-mix(in srgb,var(--surface) 96%,var(--bg));border-right-color:var(--line)}
+.sidebar-brand{margin-bottom:4px}
+.nav-group{margin-top:5px}
+.nav-group-heading{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+.nav-entry>a{border-radius:9px}
+.nav-entry>a.active{background:linear-gradient(100deg,var(--active),color-mix(in srgb,var(--surface) 72%,var(--active)));box-shadow:inset 2px 0 var(--strong)}
+.workspace-topbar{backdrop-filter:blur(18px)}
+.workspace-content{max-width:1380px}
+.page-heading h1{font-size:clamp(29px,3vw,39px);letter-spacing:-1.8px}
+.page-heading p{max-width:640px}
+.welcome-panel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 16%,#ffffff1a,transparent 31%),linear-gradient(115deg,#17191c 0%,#292d31 62%,#3a3e43 100%);border-color:#41464c}
+.welcome-panel:after{content:"";position:absolute;inset:auto -8% -76% 44%;height:260px;border:1px solid #ffffff18;border-radius:50%;transform:rotate(-17deg);pointer-events:none}
+.welcome-mark{background:#ffffff0a;border:1px solid #ffffff14}
+.overview-stats{gap:14px}
+.stat-card-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:7px;min-height:118px;color:var(--text);text-decoration:none}
+.stat-card-link small{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.stat-card-link:hover small{color:var(--text)}
+.stat-card-link:focus-visible,.start-card:focus-visible,.nav-entry>a:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
+.stat-card-link b{line-height:1.1}
+.feature-page{gap:22px}
+.feature-columns{grid-template-columns:minmax(300px,.88fr) minmax(0,1.22fr);align-items:start;gap:20px}
+.data-panel{border-radius:17px;padding:25px}
+.panel-heading{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.panel-heading>svg{width:19px;height:19px;color:var(--muted)}
+.panel-heading h2{font-size:16px;font-weight:750;letter-spacing:-.35px}
+.stack-form{gap:12px}
+.stack-form input,.stack-form select,.planner-form input,.planner-form select,.field-label input,.field-label select{min-height:42px}
+.semester-record{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:7px;padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--surface);margin:8px 0;min-height:64px}
+.semester-record .drag-handle{align-self:center}
+.semester-record-copy{min-width:0;display:grid;align-content:center;gap:4px}
+.semester-record-copy b{font-size:12px}
+.semester-record-copy small{font-size:10px;color:var(--muted)}
+.semester-record .small-action{padding-inline:10px;white-space:nowrap}
+.course-semester-filter{margin:17px 0 12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.course-semester-filter .field-label{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(150px,1fr);align-items:center;gap:12px;margin:0}
+.course-semester-filter select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);padding:0 11px}
+.course-search{margin:12px 0 14px}
+.course-record{padding:14px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:8px 0;min-height:72px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.course-record:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--muted) 48%,var(--line));box-shadow:0 8px 20px #17191c08}
+.subject-record-main{display:grid;gap:6px;min-width:0}
+.subject-record-main b{font-size:13px;line-height:1.35}
+.subject-record-main small{font-size:10px;color:var(--muted);line-height:1.5}
+.course-actions{display:flex;align-items:center;gap:4px}
+.course-actions .icon-button{border:1px solid transparent}
+.course-actions .icon-button:hover{border-color:var(--line)}
+.course-empty-state{padding:25px 15px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);font-size:12px}
+.record-list{gap:7px}
+.attendance-record{border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:var(--surface)}
+.attendance-register .stats-row .stat-card{border-radius:11px}
+.form-message{line-height:1.55}
+:root[data-theme="dark"] .welcome-panel{background:radial-gradient(ellipse at 82% 16%,#ffffff18,transparent 31%),linear-gradient(115deg,#111315 0%,#202428 62%,#30353a 100%)}
+:root[data-theme="dark"] .course-semester-filter{background:#202428}
+:root[data-theme="dark"] .course-record,:root[data-theme="dark"] .semester-record,:root[data-theme="dark"] .attendance-record{background:#1b1e21}
+@media(max-width:980px){.feature-columns{grid-template-columns:1fr}}
+@media(max-width:680px){
+ .overview-stats{gap:9px}
+ .stat-card-link{min-height:104px}
+ .data-panel{padding:17px}
+ .semester-record{grid-template-columns:18px minmax(0,1fr) auto auto;gap:5px}
+ .semester-record .icon-button{grid-column:4;grid-row:1}
+ .semester-record .small-action{font-size:10px;padding-inline:8px}
+ .course-semester-filter .field-label{grid-template-columns:1fr;gap:7px}
+ .course-record{align-items:flex-start;gap:7px}
+}
