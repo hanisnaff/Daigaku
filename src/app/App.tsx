@@ -6,23 +6,10 @@ import {AuthPage} from "../features/auth/AuthPage";
 import {Workspace} from "../features/workspace/Workspace";
 import {IntroPage} from "../features/marketing/IntroPage";
 
-const SPLASH_SEEN_KEY = "daigaku.splash.seen";
-const SPLASH_DURATION_MS = 1150;
-
 export default function App(){
  const [session,setSession]=useState<Session|null>(null);
  const [loading,setLoading]=useState(supabaseConfigured);
- const [showSplash,setShowSplash]=useState(()=>!sessionStorage.getItem(SPLASH_SEEN_KEY));
  const [theme,setTheme]=useState<"light"|"dark">(()=>localStorage.getItem("daigaku.theme")==="dark"?"dark":"light");
-
- useEffect(()=>{
-  if(!showSplash)return;
-  // Mark the splash as seen as soon as it starts. If the app remounts during
-  // startup, it won't replay the intro animation a second time.
-  sessionStorage.setItem(SPLASH_SEEN_KEY,"1");
-  const timer=window.setTimeout(()=>setShowSplash(false),SPLASH_DURATION_MS);
-  return()=>window.clearTimeout(timer);
- },[showSplash]);
 
  useEffect(()=>{
   const root=document.documentElement;
@@ -58,7 +45,6 @@ export default function App(){
   return()=>{alive=false;data.subscription.unsubscribe();};
  },[]);
 
- if(showSplash)return <div className="splash-screen"><span className="splash-mark">D.</span><span className="splash-word">Daigaku</span></div>;
  if(loading)return <div className="boot-screen"><span className="brand-mark">D.</span><p>Preparing your workspace…</p></div>;
 
  return <Routes>
