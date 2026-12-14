@@ -13,7 +13,7 @@ export function InsightsPage({session}:{session:Session}){
  const semesters=useQuery({queryKey:["insights-semesters",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await (requireSupabase() as any).from("semesters").select("id,name,is_active,is_archived").eq("user_id",userId).eq("workspace_id",workspace.data!);if(error)throw error;return data as {id:string;name:string;is_active:boolean;is_archived:boolean}[];}});
  const activeSemester=semesters.data?.find(s=>s.is_active&&!s.is_archived);
  const gradeScaleQuery=useQuery({queryKey:["workspace-grade-scale",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await requireSupabase().from("workspaces").select("settings").eq("id",workspace.data!).eq("user_id",userId).single();if(error)throw error;return normalizeGradeScale((data?.settings as Record<string,unknown>|null)?.gradeScale);}});
- const query=useQuery({queryKey:["insights",userId],enabled:!!workspace.data,queryFn:async()=>{
+ const query=useQuery({queryKey:["insights",userId,activeSemester?.id],enabled:!!workspace.data&&!!semesters.data,queryFn:async()=>{
   const db=requireSupabase();
   const [subjects,tasks,sessions]=await Promise.all([
    db.from("subjects").select("name,credits,grade,attendance_attended,attendance_total,semester_id").eq("user_id",userId).eq("workspace_id",workspace.data!),
