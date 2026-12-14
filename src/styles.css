@@ -729,3 +729,37 @@
  .course-semester-filter .field-label{grid-template-columns:1fr;gap:7px}
  .course-record{align-items:flex-start;gap:7px}
 }
+
+
+/* Account confirmation dialogs and breathing room */
+.dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(10,12,14,.52);backdrop-filter:blur(5px)}
+.confirm-dialog{width:min(100%,520px);max-height:min(86vh,760px);overflow:auto;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 28px 90px #0003;display:grid;gap:16px}
+.confirm-dialog h2{margin:0;font-size:22px;line-height:1.25;letter-spacing:-.55px}
+.confirm-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+.identity-diff{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.identity-diff>div{display:grid;grid-template-columns:1fr;gap:5px;min-width:0}
+.identity-diff small,.identity-diff span{color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.identity-diff b{font-size:13px;overflow-wrap:anywhere}
+.dialog-actions,.profile-save-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:4px}
+.dialog-field{display:grid;gap:8px;font-size:13px;font-weight:650}
+.dialog-field input{width:100%;min-height:44px;padding:0 13px}
+.setting-inline-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.setting-current-value{font-size:13px;color:var(--text);overflow-wrap:anywhere}
+.settings-card .setting-row{padding:17px 0;gap:18px}
+.settings-card .setting-row>div:first-child{display:grid;gap:6px;min-width:0}
+.settings-card .setting-row>div:first-child small{line-height:1.65;max-width:54ch}
+.settings-card .setting-select{min-width:0;min-height:43px;padding:9px 12px}
+.settings-card .panel-heading{margin-bottom:22px;padding-bottom:17px}
+.settings-card .button{min-height:43px;padding:0 17px}
+.settings-card .profile-custom-preview{margin-bottom:18px;padding:16px;gap:15px}
+.feature-page .page-heading{margin-bottom:26px}
+.feature-page .page-heading p{line-height:1.7;max-width:64ch;margin-top:8px}
+.data-panel{line-height:1.55}
+.data-panel .panel-heading{gap:11px}
+.data-panel .muted,.data-panel .form-message{line-height:1.7}
+.record-row{gap:14px;padding:13px 14px}
+.record-row>div{min-width:0;display:grid;gap:5px}
+.record-row small{line-height:1.6;overflow-wrap:anywhere}
+.button,.small-action,.icon-button{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.button:focus-visible,.small-action:focus-visible,.icon-button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+@media(max-width:640px){.confirm-dialog{padding:21px;border-radius:17px}.dialog-actions,.profile-save-actions{display:grid;grid-template-columns:1fr}.dialog-actions .button,.profile-save-actions .button{width:100%;justify-content:center}.setting-inline-action{justify-content:flex-start}.settings-card .setting-row{align-items:stretch;gap:10px}}
