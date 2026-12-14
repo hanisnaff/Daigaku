@@ -10,7 +10,7 @@ SET allowed_mime_types = (
         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       ]::text[]
-    ) AS mime_type
+    ) AS allowed_mime(mime_type)
     ORDER BY mime_type
   )
 )
