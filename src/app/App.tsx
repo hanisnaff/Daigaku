@@ -5,6 +5,7 @@ import {supabase,supabaseConfigured} from "../lib/supabase";
 import {AuthPage} from "../features/auth/AuthPage";
 import {Workspace} from "../features/workspace/Workspace";
 import {IntroPage} from "../features/marketing/IntroPage";
+import {ConfirmProvider} from "../components/ConfirmProvider";
 
 export default function App(){
  const [session,setSession]=useState<Session|null>(null);
@@ -47,10 +48,10 @@ export default function App(){
 
  if(loading)return <div className="boot-screen"><span className="brand-mark"><svg className="daigaku-symbol" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M10 7h12c12 0 19 7 19 17S34 41 22 41H10V7zm8 7v20h4c7 0 11-3.5 11-10s-4-10-11-10h-4z"/></svg></span><p>Preparing your workspace…</p></div>;
 
- return <Routes>
+ return <ConfirmProvider><Routes>
   <Route path="/" element={session?<Navigate to="/workspace" replace/>:<IntroPage/>}/>
   <Route path="/auth" element={session?<Navigate to="/workspace" replace/>:<AuthPage/>}/>
   <Route path="/workspace/*" element={session?<Workspace session={session} theme={theme} onThemeChange={setTheme}/>:<Navigate to="/auth" replace/>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
- </Routes>;
+ </Routes></ConfirmProvider>;
 }
