@@ -853,7 +853,7 @@
 .profile-settings-button{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--surface)}
 .profile-settings-button:hover,.profile-settings-button.active{color:var(--text);background:var(--surface-2);border-color:var(--strong)}
 .profile-menu{position:absolute;z-index:50;left:8px;right:8px;bottom:calc(100% + 8px);padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 36px #0002}
-.profile-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font:500 13px inherit;cursor:pointer}
+.profile-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
 .profile-menu button:hover{background:var(--surface-2)}
 .avatar-adjustment{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .avatar-adjustment .field-label{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;color:var(--muted);font-size:12px}
