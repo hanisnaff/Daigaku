@@ -763,3 +763,8 @@
 .button,.small-action,.icon-button{transition:background .16s ease,border-color .16s ease,transform .16s ease}
 .button:focus-visible,.small-action:focus-visible,.icon-button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 @media(max-width:640px){.confirm-dialog{padding:21px;border-radius:17px}.dialog-actions,.profile-save-actions{display:grid;grid-template-columns:1fr}.dialog-actions .button,.profile-save-actions .button{width:100%;justify-content:center}.setting-inline-action{justify-content:flex-start}.settings-card .setting-row{align-items:stretch;gap:10px}}
+
+.button-danger{background:#24272a;color:#fff;border:1px solid #24272a}
+.button-danger:hover{background:#111315;border-color:#111315}
+:root[data-theme="dark"] .button-danger{background:#f1f2f3;color:#17191b;border-color:#f1f2f3}
+:root[data-theme="dark"] .button-danger:hover{background:#fff}
