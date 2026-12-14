@@ -450,6 +450,7 @@ export type Database = {
           end_date: string | null
           id: string
           is_active: boolean
+          is_archived: boolean
           name: string
           start_date: string | null
           updated_at: string
@@ -463,6 +464,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_active?: boolean
+          is_archived?: boolean
           name: string
           start_date?: string | null
           updated_at?: string
@@ -475,6 +477,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_active?: boolean
+          is_archived?: boolean
           name?: string
           start_date?: string | null
           updated_at?: string
