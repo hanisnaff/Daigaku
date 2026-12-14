@@ -76,3 +76,4 @@ function Settings({userId,name,email,username:initialUsername,theme,onThemeChang
  <article className="data-panel settings-card" id="account"><div className="panel-heading"><UserRound/><h2>Account</h2></div><div className="record-row"><div><b>{name}</b><small>{email}</small></div></div></article>
  <article className="data-panel settings-card" id="data"><div className="panel-heading"><Download/><h2>Data & privacy</h2></div><p className="muted">Export a portable copy of your workspace records, including your timetable and reminders. This creates a backup file and does not remove anything from your account.</p><button className="button button-primary" onClick={exportWorkspace} disabled={busy}><Download size={15}/>{busy?"Preparing backup…":"Export my workspace"}</button>{message&&<p className="form-message" role="status">{message}</p>}</article></>}
  </section>;
+}
