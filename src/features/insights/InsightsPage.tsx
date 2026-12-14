@@ -24,7 +24,7 @@ export function InsightsPage({session}:{session:Session}){
  const d=query.data!;
  const attended=d.subjects.reduce((n,s)=>n+Number(s.attendance_attended??0),0);
  const total=d.subjects.reduce((n,s)=>n+Number(s.attendance_total??0),0);
- const gradePoints:Record<string,number>={O:10,"A+":9,A:8,"B+":7,B:6,C:5,P:4,F:0};
+ const gradePoints:Record<string,number>={O:10,"A+":9,A:8,"B+":7,B:6,C:5,P:4,F:0,Ab:0};
  const graded=d.subjects.filter(s=>s.grade&&gradePoints[s.grade]!==undefined&&Number(s.credits)>0);
  const complete=d.tasks.filter(t=>t.status==="done").length;
  const pending=d.tasks.filter(t=>t.status!=="done").length;
@@ -53,6 +53,6 @@ export function InsightsPage({session}:{session:Session}){
    <article className="data-panel chart-panel"><div className="panel-heading"><GraduationCap/><h2>Grade points by course</h2></div>{gradeData.length?<ResponsiveContainer width="100%" height={230}><BarChart data={gradeData} margin={{top:5,right:8,bottom:5,left:0}}><CartesianGrid stroke="var(--line)" vertical={false}/><XAxis dataKey="subject" tick={{fill:"var(--muted)",fontSize:10}} axisLine={{stroke:"var(--line)"}} tickLine={false}/><YAxis domain={[0,10]} tick={{fill:"var(--muted)",fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="points" name="Grade points" fill="var(--strong)" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer>:<p className="muted">Add grades to your courses to compare grade points here.</p>}</article>
    <article className="data-panel"><div className="panel-heading"><ListChecks/><h2>Task completion</h2></div>{d.tasks.length?<><div className="marks-summary"><strong>{Math.round(complete/d.tasks.length*100)}%</strong><span>{complete} completed · {pending} remaining</span></div><div className="progress-track"><span style={{width:(complete/d.tasks.length*100)+"%"}}/></div><p className="muted">Only active tasks are included. Items in the recycle bin are excluded.</p></>:<p className="muted">Your task progress will appear here after you add tasks to Planner.</p>}</article>
   </div>
-  <article className="data-panel marks-panel"><div className="panel-heading"><ChartNoAxesCombined/><h2>Grade overview</h2></div><div className="marks-summary"><strong>{gpa===null?"—":gpa.toFixed(2)+"/10"}</strong><span>{graded.length} of {d.subjects.length} courses graded · {gpaCredits} graded credits</span></div><p className="muted">GPA is weighted by subject credits using the default grade-point scale. Your university may use a different scale or calculation method.</p></article>
+  <article className="data-panel marks-panel"><div className="panel-heading"><ChartNoAxesCombined/><h2>Grade overview</h2></div><div className="marks-summary"><strong>{gpa===null?"—":gpa.toFixed(2)+"/10"}</strong><span>{graded.length} of {d.subjects.length} courses graded · {gpaCredits} graded credits</span></div><p className="muted">GPA uses your grade scale weighted by course credits: O=10, A+=9, A=8, B+=7, B=6, C=5, P=4, F=0 and Ab=0. P(G) and Q have no grade points and are excluded from GPA.</p></article>
  </section>;
 }
