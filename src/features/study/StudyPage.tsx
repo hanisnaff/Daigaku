@@ -1,9 +1,8 @@
 import {useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {BookOpen,Plus,ExternalLink,FileText,Trash2,Upload,Pencil,X,Clock3} from "lucide-react";
+import {BookOpen,Plus,ExternalLink,FileText,Trash2,Upload,Pencil,X} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
-import {useConfirm} from "../../components/ConfirmProvider";
 
 type Resource={id:string;title:string;resource_type:string;url:string|null;storage_path:string|null;notes:string;subject_id:string|null;semester_id:string|null};
 type StudySession={id:string;duration_minutes:number;started_at:string;notes:string;subject_id:string|null;semester_id:string|null};
@@ -11,7 +10,7 @@ type Subject={id:string;name:string;semester_id:string};
 const localDateTime=(value:string)=>{const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 
 export function StudyPage({session}:{session:Session}){
- const userId=session.user.id;const qc=useQueryClient();const confirm=useConfirm();
+ const userId=session.user.id;const qc=useQueryClient();
  const [title,setTitle]=useState("");const [url,setUrl]=useState("");const [notes,setNotes]=useState("");const [file,setFile]=useState<File|null>(null);const [resourceSubject,setResourceSubject]=useState("");
  const [minutes,setMinutes]=useState("25");const [sessionNote,setSessionNote]=useState("");const [sessionSubject,setSessionSubject]=useState("");
  const [editingSession,setEditingSession]=useState<StudySession|null>(null);const [editMinutes,setEditMinutes]=useState("25");const [editNote,setEditNote]=useState("");const [editStartedAt,setEditStartedAt]=useState("");const [editSubject,setEditSubject]=useState("");
