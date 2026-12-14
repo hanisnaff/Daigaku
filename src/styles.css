@@ -393,3 +393,5 @@
 .attendance-semester+.attendance-semester{margin-top:22px}.attendance-semester .section-heading{margin:16px 0 8px}.attendance-semester h3{margin:0;font-size:13px}.attendance-record{gap:12px}.attendance-course-main{flex:1;min-width:0}.attendance-actions{display:flex;gap:7px;flex:none}
 @media(max-height:760px){.sidebar{padding-top:17px}.sidebar-brand{padding-bottom:20px}.sidebar-hint{display:none}}
 @media(max-width:520px){.attendance-record{align-items:flex-start;flex-direction:column}.attendance-actions{width:100%}.attendance-actions button{flex:1}}
+
+@media(max-width:900px){.nav-pin-button{opacity:1}}
