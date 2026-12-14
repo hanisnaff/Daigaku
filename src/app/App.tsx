@@ -1,4 +1,5 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
+import {useQueryClient} from "@tanstack/react-query";
 import {Navigate,Route,Routes} from "react-router-dom";
 import type {Session} from "@supabase/supabase-js";
 import {supabase,supabaseConfigured} from "../lib/supabase";
@@ -38,9 +39,20 @@ export default function App(){
   if(!supabase)return;
   let alive=true;
   supabase.auth.getSession().then(({data})=>{
-   if(alive){setSession(data.session);setLoading(false);}
+   if(alive){
+    const nextUserId=data.session?.user.id??null;
+    if(currentUserId.current!==nextUserId)queryClient.clear();
+    currentUserId.current=nextUserId;
+    setSession(data.session);setLoading(false);
+   }
   });
   const {data}=supabase.auth.onAuthStateChange((_event,next)=>{
+   const nextUserId=next?.user.id??null;
+   if(currentUserId.current!==nextUserId){
+    // Never let cached records from one signed-in account render for another.
+    queryClient.clear();
+    currentUserId.current=nextUserId;
+   }
    setSession(next);setLoading(false);
   });
   return()=>{alive=false;data.subscription.unsubscribe();};
