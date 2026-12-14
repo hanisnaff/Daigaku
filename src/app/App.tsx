@@ -9,6 +9,8 @@ import {IntroPage} from "../features/marketing/IntroPage";
 import {ConfirmProvider} from "../components/ConfirmProvider";
 
 export default function App(){
+ const queryClient=useQueryClient();
+ const currentUserId=useRef<string|null>(null);
  const [session,setSession]=useState<Session|null>(null);
  const [loading,setLoading]=useState(supabaseConfigured);
  const [theme,setTheme]=useState<"light"|"dark">(()=>localStorage.getItem("daigaku.theme")==="dark"?"dark":"light");
@@ -63,7 +65,7 @@ export default function App(){
  return <ConfirmProvider><Routes>
   <Route path="/" element={session?<Navigate to="/workspace" replace/>:<IntroPage/>}/>
   <Route path="/auth" element={session?<Navigate to="/workspace" replace/>:<AuthPage/>}/>
-  <Route path="/workspace/*" element={session?<Workspace session={session} theme={theme} onThemeChange={setTheme}/>:<Navigate to="/auth" replace/>}/>
+  <Route path="/workspace/*" element={session?<Workspace key={session.user.id} session={session} theme={theme} onThemeChange={setTheme}/>:<Navigate to="/auth" replace/>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
  </Routes></ConfirmProvider>;
 }
