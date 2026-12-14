@@ -4,25 +4,27 @@ import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError} from "../../lib/workspace";
 import {normalizeGradeScale} from "../../lib/gradeScale";
-type Subject={name:string;credits:number;grade:string|null;attendance_attended:number;attendance_total:number};
-type Task={status:string};
-type StudySession={duration_minutes:number;started_at:string};
+type Subject={name:string;credits:number;grade:string|null;attendance_attended:number;attendance_total:number;semester_id:string};
+type Task={status:string;semester_id:string|null};
+type StudySession={duration_minutes:number;started_at:string;semester_id:string|null};
 export function InsightsPage({session}:{session:Session}){
  const userId=session.user.id;
  const workspace=useQuery({queryKey:["workspace-id",userId],queryFn:()=>getWorkspaceId(userId)});
+ const semesters=useQuery({queryKey:["insights-semesters",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await (requireSupabase() as any).from("semesters").select("id,name,is_active,is_archived").eq("user_id",userId).eq("workspace_id",workspace.data!);if(error)throw error;return data as {id:string;name:string;is_active:boolean;is_archived:boolean}[];}});
+ const activeSemester=semesters.data?.find(s=>s.is_active&&!s.is_archived);
  const gradeScaleQuery=useQuery({queryKey:["workspace-grade-scale",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await requireSupabase().from("workspaces").select("settings").eq("id",workspace.data!).eq("user_id",userId).single();if(error)throw error;return normalizeGradeScale((data?.settings as Record<string,unknown>|null)?.gradeScale);}});
  const query=useQuery({queryKey:["insights",userId],enabled:!!workspace.data,queryFn:async()=>{
   const db=requireSupabase();
   const [subjects,tasks,sessions]=await Promise.all([
-   db.from("subjects").select("name,credits,grade,attendance_attended,attendance_total").eq("user_id",userId).eq("workspace_id",workspace.data!),
-   db.from("planner_tasks").select("status").eq("user_id",userId).eq("workspace_id",workspace.data!).is("deleted_at",null),
-   db.from("study_sessions").select("duration_minutes,started_at").eq("user_id",userId).eq("workspace_id",workspace.data!).gte("started_at",new Date(Date.now()-7*86400000).toISOString()),
+   db.from("subjects").select("name,credits,grade,attendance_attended,attendance_total,semester_id").eq("user_id",userId).eq("workspace_id",workspace.data!),
+   (db as any).from("planner_tasks").select("status,semester_id").eq("user_id",userId).eq("workspace_id",workspace.data!).is("deleted_at",null).eq("semester_id",activeSemester?.id??"00000000-0000-0000-0000-000000000000"),
+   (db as any).from("study_sessions").select("duration_minutes,started_at,semester_id").eq("user_id",userId).eq("workspace_id",workspace.data!).eq("semester_id",activeSemester?.id??"00000000-0000-0000-0000-000000000000").gte("started_at",new Date(Date.now()-7*86400000).toISOString()),
   ]);
   for(const result of [subjects,tasks,sessions])if(result.error)throw result.error;
-  return {subjects:(subjects.data??[]) as Subject[],tasks:(tasks.data??[]) as Task[],sessions:(sessions.data??[]) as StudySession[]};
+  return {subjects:((subjects.data??[]) as Subject[]).filter(subject=>subject.semester_id===activeSemester?.id),tasks:(tasks.data??[]) as Task[],sessions:(sessions.data??[]) as StudySession[]};
  }});
- if(workspace.isLoading||query.isLoading||gradeScaleQuery.isLoading)return <p className="muted">Calculating your insights…</p>;
- if(workspace.error||query.error)return <p className="form-message">{formatDbError(workspace.error||query.error)}</p>;
+ if(workspace.isLoading||semesters.isLoading||query.isLoading||gradeScaleQuery.isLoading)return <p className="muted">Calculating your insights…</p>;
+ if(workspace.error||semesters.error||query.error)return <p className="form-message">{formatDbError(workspace.error||semesters.error||query.error)}</p>;
  const d=query.data!;
  const attended=d.subjects.reduce((n,s)=>n+Number(s.attendance_attended??0),0);
  const total=d.subjects.reduce((n,s)=>n+Number(s.attendance_total??0),0);
@@ -47,7 +49,7 @@ export function InsightsPage({session}:{session:Session}){
  const studyData=Array.from({length:7},(_,i)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(6-i));const label=date.toLocaleDateString(undefined,{weekday:"short"});const totalMinutes=d.sessions.filter(s=>new Date(s.started_at).toDateString()===date.toDateString()).reduce((n,s)=>n+Number(s.duration_minutes),0);return {day:label,minutes:totalMinutes};});
  const tooltipStyle={background:"var(--surface)",border:"1px solid var(--line)",borderRadius:8,color:"var(--text)",fontSize:11};
  return <section className="feature-page">
-  <div className="page-heading"><div><div className="section-kicker">YOUR PROGRESS, MADE VISIBLE</div><h1>Insights</h1><p>A live summary of your academic records, tasks and study sessions. Only your saved data is counted.</p></div></div>
+  <div className="page-heading"><div><div className="section-kicker">YOUR PROGRESS, MADE VISIBLE</div><h1>Insights</h1><p>{activeSemester?activeSemester.name+" · ":""}A live summary of your academic records, tasks and study sessions. Only your saved data is counted.</p></div></div>
   <div className="insight-grid">{stats.map(({icon:Icon,label,value,detail})=><article className="insight-card" key={label}><span className="insight-icon"><Icon size={18}/></span><small>{label}</small><strong>{value}</strong><p>{detail}</p></article>)}</div>
   <div className="feature-columns">
    <article className="data-panel chart-panel"><div className="panel-heading"><ChartNoAxesCombined/><h2>Attendance by course</h2></div>{attendanceData.length?<ResponsiveContainer width="100%" height={230}><BarChart data={attendanceData} margin={{top:5,right:8,bottom:5,left:0}}><CartesianGrid stroke="var(--line)" vertical={false}/><XAxis dataKey="subject" tick={{fill:"var(--muted)",fontSize:10}} axisLine={{stroke:"var(--line)"}} tickLine={false}/><YAxis domain={[0,100]} unit="%" tick={{fill:"var(--muted)",fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="percent" name="Attendance" fill="var(--strong)" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer>:<p className="muted">No attendance data yet. Add courses and record attendance to build this chart.</p>}</article>
