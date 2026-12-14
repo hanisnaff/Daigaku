@@ -692,9 +692,9 @@
 .panel-heading h2{font-size:16px;font-weight:750;letter-spacing:-.35px}
 .stack-form{gap:12px}
 .stack-form input,.stack-form select,.planner-form input,.planner-form select,.field-label input,.field-label select{min-height:42px}
-.semester-record{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:7px;padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--surface);margin:8px 0;min-height:64px}
+.semester-record{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--surface);margin:8px 0;min-height:64px}
 .semester-record .drag-handle{align-self:center}
-.semester-record-copy{min-width:0;display:grid;align-content:center;gap:4px}
+.semester-record-copy{flex:1 1 120px;min-width:0;display:grid;align-content:center;gap:4px}
 .semester-record-copy b{font-size:12px}
 .semester-record-copy small{font-size:10px;color:var(--muted)}
 .semester-record .small-action{padding-inline:10px;white-space:nowrap}
