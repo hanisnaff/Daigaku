@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f6f7" />
+    <script>
+      (() => {
+        try {
+          const theme = localStorage.getItem("daigaku.theme") === "dark" ? "dark" : "light";
+          const root = document.documentElement;
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#151719" : "#f5f6f7");
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
     <meta name="description" content="Daigaku is your personal workspace for academics, planning and focused study." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Daigaku — Your student workspace" />
