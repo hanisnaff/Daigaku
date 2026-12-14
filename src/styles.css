@@ -396,8 +396,3 @@
 
 @media(max-width:900px){.nav-pin-button{opacity:1}}
 
-
-/* Prevent startup theme flashes: paint the selected theme immediately and keep the splash static. */
-html,body,#root{background:var(--bg);color:var(--text);transition:none!important}
-.splash-screen{animation:none!important;opacity:1!important;visibility:visible!important}
-.splash-mark,.splash-word{animation:none!important;opacity:1!important;transform:none!important}
