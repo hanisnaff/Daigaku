@@ -25,7 +25,11 @@ export default function App(){
  },[showSplash]);
 
  useEffect(()=>{
-  document.documentElement.dataset.theme=theme;
+  const root=document.documentElement;
+  root.dataset.theme=theme;
+  root.style.colorScheme=theme;
+  const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if(themeColor)themeColor.content=theme==="dark"?"#151719":"#f5f6f7";
   localStorage.setItem("daigaku.theme",theme);
  },[theme]);
 
