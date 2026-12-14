@@ -10,7 +10,7 @@ type StudySession={duration_minutes:number;started_at:string};
 export function InsightsPage({session}:{session:Session}){
  const userId=session.user.id;
  const workspace=useQuery({queryKey:["workspace-id",userId],queryFn:()=>getWorkspaceId(userId)});
- const gradeScaleQuery=useQuery({queryKey:["workspace-grade-scale",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await requireSupabase().from("workspaces").select("settings").eq("id",workspace.data!).eq("user_id",userId).single();if(error)throw error;return normalizeGradeScale(data?.settings?.gradeScale);}});
+ const gradeScaleQuery=useQuery({queryKey:["workspace-grade-scale",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await requireSupabase().from("workspaces").select("settings").eq("id",workspace.data!).eq("user_id",userId).single();if(error)throw error;return normalizeGradeScale((data?.settings as Record<string,unknown>|null)?.gradeScale);}});
  const query=useQuery({queryKey:["insights",userId],enabled:!!workspace.data,queryFn:async()=>{
   const db=requireSupabase();
   const [subjects,tasks,sessions]=await Promise.all([
