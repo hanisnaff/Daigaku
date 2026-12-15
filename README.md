@@ -1,72 +1,82 @@
 # Daigaku
 
-Daigaku is a personal student workspace for academics, planning, focused study and everyday trackers. The interface uses a neutral grayscale design, with light and dark themes.
+**A focused workspace for managing university life — academics, planning, study, and personal progress in one place.**
 
-## Stack
+Daigaku brings the everyday parts of student life into a single, organised workspace. Track courses and attendance, plan tasks and calendar events, keep study resources together, build habits, and review progress through a clean interface designed to stay out of the way.
 
-- React 19 + TypeScript
-- Vite 8
-- Tailwind CSS 4
-- React Router
-- TanStack Query
-- Supabase Auth, PostgreSQL, Row Level Security and private Storage
-- React Hook Form + Zod for validated forms
-- Recharts for data visualisation
-- Vitest, Testing Library and Playwright
+<p align="center">
+  <a href="https://daigaku-ecru.vercel.app"><strong>Live Demo</strong></a>
+  ·
+  <a href="https://github.com/hanisnaff/Daigaku"><strong>GitHub Repository</strong></a>
+</p>
+
+## Overview
+
+Daigaku is built around a personal workspace for each signed-in student. It combines academic records with planning and study tools, with responsive navigation and grayscale light and dark themes.
+
+## Features
+
+- **Academic tracking** — organise semesters and courses, and record attendance.
+- **Planning** — manage tasks and calendar events.
+- **Study workspace** — save study links and notes, upload private files, and log study sessions.
+- **Habits and trackers** — record habit check-ins and create custom trackers with typed fields.
+- **Progress insights** — view metrics calculated from your saved records.
+- **Account access** — email/password authentication and Google sign-in through Supabase Auth.
+- **Personal data migration** — import an existing browser-local Daigaku workspace with a resumable process that preserves the original local data.
+- **Responsive interface** — use the workspace across screen sizes, with light and dark grayscale themes.
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite 8 |
+| Styling | Tailwind CSS 4 |
+| Routing and data | React Router, TanStack Query |
+| Backend | Supabase Auth, PostgreSQL, Row Level Security, private Storage |
+| Forms and validation | React Hook Form, Zod |
+| Visualisation | Recharts |
+| Testing | Vitest, Testing Library, Playwright |
 
 ## Run locally
 
-Use Node.js 24 LTS and npm.
+Use **Node.js 24 LTS** and npm.
 
-```bash
-npm install
-cp .env.example .env.local
-```
+1. Clone the repository and install dependencies:
 
-Set the public Supabase values in `.env.local`:
+   ```bash
+   git clone https://github.com/hanisnaff/Daigaku.git
+   cd Daigaku
+   npm install
+   ```
 
-```env
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-```
+2. Create your local environment file:
 
-Then run:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-```bash
-npm run dev
-```
+3. Add your Supabase project URL and publishable key to `.env.local`:
 
-Never place a Supabase service-role key or Google OAuth client secret in frontend environment variables.
+   ```env
+   VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
 
-## Database
+4. Start the development server:
 
-The schema is maintained as versioned SQL migrations in `supabase/migrations/`. The current migrations create:
+   ```bash
+   npm run dev
+   ```
 
-- Account profiles and personal workspaces
-- Semesters and subjects, including attendance totals and attendance history
-- Planner tasks and calendar events
-- Study resources, private file storage and study sessions
-- Habits, custom trackers and tracker entries
-- Flashcard decks and cards
-- Owner-scoped RLS policies, same-owner foreign keys and supporting indexes
+## Database and security
 
-New records are scoped to the authenticated owner. The application uses the Supabase publishable key; authorization is enforced by PostgreSQL RLS.
+Database changes are maintained as versioned SQL migrations in `supabase/migrations/`. The schema covers profiles and personal workspaces, semesters and courses, attendance, planner data, study resources and sessions, habits, custom trackers, and flashcards.
 
-## Current app capabilities
+User-owned records are protected with PostgreSQL Row Level Security (RLS), owner-scoped relationships, and supporting indexes. Private uploads use Supabase Storage.
 
-- Public introduction, animated splash, email/password sign-in and Google OAuth flow
-- Authenticated workspace with responsive navigation and grayscale light/dark themes
-- Live overview metrics and a guided first-use checklist
-- Semester and subject management with attendance logging
-- Task and calendar-event management
-- Study links, notes, private file uploads and study-session logging
-- Habit check-ins and custom trackers with typed fields
-- Insights calculated from the user's saved records
-- One-time, resumable import of the previous browser-local Daigaku workspace. The importer keeps the original local data and uses stable IDs so interrupted imports can safely resume.
+**Security note:** never expose a Supabase service-role key or Google OAuth client secret in frontend code or `VITE_*` environment variables. Configure Google sign-in, email confirmation, and allowed redirect URLs in the Supabase dashboard. Enable leaked-password protection in Supabase Auth before opening public registration.
 
-Google sign-in requires the Google provider to be configured in Supabase Auth. Email confirmation and redirect URLs must match the deployed site. Before opening public registration, enable leaked-password protection in Supabase Auth password security settings.
-
-## Checks
+## Useful commands
 
 ```bash
 npm run typecheck
@@ -77,4 +87,12 @@ npm run build
 npm run test:e2e
 ```
 
-The legacy app and its source files remain in the repository during the migration so existing user data and behavior can be compared. Do not remove the legacy implementation until the replacement has passed the full regression and data-import checks.
+## Project links
+
+- **Live application:** https://daigaku-ecru.vercel.app
+- **Source code:** https://github.com/hanisnaff/Daigaku
+- **Developer portfolio:** https://hitesh-jogeshwari-portfolio.vercel.app/
+
+---
+
+Built by [Hitesh Jogeshwari](https://github.com/hanisnaff).
