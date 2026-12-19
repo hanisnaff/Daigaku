@@ -1289,3 +1289,27 @@ input,select,textarea{min-width:0}
 .course-search{display:flex;align-items:center;gap:8px}
 .course-search .small-action{flex:0 0 auto}
 @media(max-width:680px){.gpa-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gpa-result-course-meta .button{margin-left:0}.timetable-toolbar{align-items:flex-start;flex-direction:column}.timetable-dialog{width:100%}.course-search{flex-wrap:wrap}.course-search input{flex:1 1 150px;min-width:0}.course-search .small-action{flex:0 0 auto}}
+
+
+/* Semester manager: keep actions in a predictable, non-overlapping layout. */
+.semester-manager-dialog{width:min(100%,680px);max-height:min(86svh,760px);overflow:auto}
+.semester-manager-dialog .semester-record{display:grid;grid-template-columns:24px minmax(120px,1fr);align-items:center;gap:10px;padding:14px}
+.semester-manager-dialog .semester-record-copy{min-width:0;overflow-wrap:anywhere}
+.semester-manager-dialog .semester-order-actions{grid-column:2;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:7px;min-width:0;width:100%}
+.semester-manager-dialog .semester-order-actions>*{flex:0 0 auto}
+.semester-manager-dialog .semester-order-actions .icon-button{width:34px;height:34px}
+.semester-manager-dialog .semester-order-actions .small-action{min-height:34px;padding:7px 10px;white-space:nowrap}
+.manage-semesters-trigger{width:100%;margin-top:12px}
+.feature-columns>.data-panel:first-child .field-label{margin-top:16px}
+.feature-columns>.data-panel:first-child .field-label select{width:100%;min-width:0}
+.semester-manager-dialog .semester-record-copy{cursor:pointer}
+@media(max-width:680px){
+ .semester-manager-dialog{padding:16px}
+ .semester-manager-dialog .semester-record{grid-template-columns:20px minmax(0,1fr);gap:8px}
+ .semester-manager-dialog .semester-order-actions{grid-column:1/-1;padding-left:28px;gap:6px}
+ .semester-manager-dialog .semester-order-actions .small-action{flex:1 1 auto}
+ .feature-columns>.data-panel:first-child .panel-heading{align-items:center}
+ .feature-columns>.data-panel:first-child .panel-heading>.button{width:100%;justify-content:center}
+ .timetable-table{min-width:520px}
+ .timetable-table th,.timetable-table td{padding:10px 9px;font-size:10px}
+}
