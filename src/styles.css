@@ -1232,3 +1232,17 @@ input,select,textarea{min-width:0}
 .nav-drag-handle{touch-action:none;cursor:grab}
 .nav-drag-handle:active{cursor:grabbing}
 @media(max-width:680px){.overview-semester-trigger{width:100%;min-width:0}.semester-picker-dialog{padding:20px}.today-panel-compact{max-height:none;padding:14px 15px}.today-panel-compact .record-list{max-height:150px}}
+
+
+/* Keep overview panels in normal document flow on every viewport. */
+.overview-page{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.overview-page>.page-heading,.overview-page>.welcome-panel,.overview-page>.overview-stats,.overview-page>.data-panel,.overview-page>.empty-state-note{width:100%;min-width:0;margin-block:0;box-sizing:border-box}
+.overview-page>.overview-stats{margin-top:0}
+.overview-page>.today-panel-compact{display:block;position:static;isolation:auto;contain:none;float:none;clear:both;width:100%;height:auto;min-height:0;max-height:none;overflow:visible;padding:14px 16px}
+.overview-page>.today-panel-compact .panel-heading{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 8px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+.overview-page>.today-panel-compact>.muted{margin:0;padding:2px 0 0;font-size:12px;line-height:1.5}
+.overview-page>.today-panel-compact .record-list{max-height:none;overflow:visible;margin-top:0}
+.overview-page>.today-panel-compact .record-row{min-height:0;padding:8px 0}
+.overview-page>.upcoming-panel{margin:0}
+.overview-page>.empty-state-note{margin:0;padding:0 0 5px}
+@media(max-width:680px){.overview-page{gap:14px}.overview-page>.today-panel-compact{padding:13px 14px}.overview-page>.today-panel-compact>.muted{font-size:11px;line-height:1.45}}
