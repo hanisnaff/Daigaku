@@ -1313,3 +1313,11 @@ input,select,textarea{min-width:0}
  .timetable-table{min-width:520px}
  .timetable-table th,.timetable-table td{padding:10px 9px;font-size:10px}
 }
+
+
+.assignment-dialog-backdrop{z-index:1200;display:grid;place-items:center;padding:18px}
+.academic-entry-dialog{width:min(100%,540px);max-height:min(88svh,760px);overflow:auto;padding:22px}
+.academic-entry-dialog .course-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.academic-entry-dialog .course-modal-heading h2{margin:0;font:700 20px Manrope,sans-serif}
+.academic-entry-dialog .stack-form{display:grid;gap:12px}
+@media(max-width:680px){.academic-entry-dialog{padding:17px}.assignment-dialog-backdrop{padding:12px}}
