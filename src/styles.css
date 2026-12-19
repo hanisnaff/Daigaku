@@ -770,18 +770,14 @@
 :root[data-theme="dark"] .button-danger:hover{background:#fff}
 
 
-/* Semester switch and card contrast refinements */
-.welcome-semester-control{position:absolute;z-index:3;right:31%;bottom:22px;width:min(310px,34%);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.welcome-semester-control .field-label{color:inherit;font-size:11px;gap:7px}
-.semester-switch-select{width:100%;min-width:0;min-height:42px;padding:0 12px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff14;color:inherit;font:600 12px "DM Sans",sans-serif;outline:none}
-.semester-switch-select option{background:var(--surface);color:var(--text)}
-.welcome-semester-control .button{min-height:40px;width:100%;background:#ffffff16;border-color:#ffffff45;color:inherit;box-shadow:none}
-.welcome-semester-control .button:hover{background:#ffffff25}
-:root[data-theme="dark"] .welcome-panel{color:#f4f5f6}
-:root[data-theme="dark"] .welcome-panel .welcome-copy h2,
-:root[data-theme="dark"] .welcome-panel .welcome-label,
-:root[data-theme="dark"] .welcome-panel .welcome-copy p{color:#f4f5f6}
-:root[data-theme="dark"] .welcome-panel .welcome-copy p{opacity:.78}
+/* Compact semester switch in the dashboard heading */
+.overview-heading-actions{display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.overview-semester-picker{display:grid;gap:5px;min-width:190px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.04em}
+.overview-semester-select{width:100%;min-height:42px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:600 11px "DM Sans",sans-serif;cursor:pointer}
+.overview-semester-select:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.overview-semester-select:disabled{opacity:.65;cursor:wait}
+:root[data-theme="dark"] .overview-semester-select{background:var(--surface);border-color:var(--line);color:var(--text)}
+@media(max-width:680px){.overview-heading-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch}.overview-semester-picker{min-width:0}.overview-heading-actions>.button{width:100%}}
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .insight-card,
 :root[data-theme="dark"] .data-panel,
