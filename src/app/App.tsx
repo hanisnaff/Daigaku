@@ -6,6 +6,7 @@ import {supabase,supabaseConfigured} from "../lib/supabase";
 import {AuthPage} from "../features/auth/AuthPage";
 import {Workspace} from "../features/workspace/Workspace";
 import {IntroPage} from "../features/marketing/IntroPage";
+import {LegalPage} from "../features/marketing/LegalPage";
 import {ConfirmProvider} from "../components/ConfirmProvider";
 
 export default function App(){
@@ -56,6 +57,8 @@ export default function App(){
  return <ConfirmProvider><Routes>
   <Route path="/" element={session?<Navigate to="/workspace" replace/>:<IntroPage/>}/>
   <Route path="/auth" element={session?<Navigate to="/workspace" replace/>:<AuthPage/>}/>
+  <Route path="/terms" element={<LegalPage type="terms"/>}/>
+  <Route path="/privacy" element={<LegalPage type="privacy"/>}/>
   <Route path="/workspace/*" element={session?<Workspace key={session.user.id} session={session} theme={theme} onThemeChange={setTheme}/>:<Navigate to="/auth" replace/>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
  </Routes></ConfirmProvider>;
