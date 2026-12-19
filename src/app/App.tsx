@@ -40,7 +40,7 @@ export default function App(){
     if(nextUserId)localStorage.setItem("daigaku.cacheUser",nextUserId);else localStorage.removeItem("daigaku.cacheUser");
     setSession(data.session);setLoading(false);
    }
-  });
+  }).catch(error=>{console.error("Daigaku session restore failed",error);if(alive){setSession(null);setLoading(false);}});
   const {data}=supabase.auth.onAuthStateChange((_event,next)=>{
    const nextUserId=next?.user.id??null;
    if(currentUserId.current!==nextUserId){
