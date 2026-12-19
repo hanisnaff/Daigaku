@@ -30,7 +30,9 @@ export default function App(){
  useEffect(()=>{
   if(!supabase)return;
   let alive=true;
-  supabase.auth.getSession().then(({data})=>{
+  supabase.auth.getSession().then(async ({data})=>{
+   const consent=sessionStorage.getItem("daigaku.googleTermsAccepted");
+   if(data.session&&consent){try{const parsed=JSON.parse(consent);await supabase.auth.updateUser({data:{daigaku_terms_accepted_at:parsed.at,daigaku_terms_version:parsed.version}});sessionStorage.removeItem("daigaku.googleTermsAccepted");}catch{}}
    if(alive){
     const nextUserId=data.session?.user.id??null;
     if(currentUserId.current!==nextUserId)queryClient.clear();
