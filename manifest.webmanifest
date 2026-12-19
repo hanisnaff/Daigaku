@@ -2,12 +2,12 @@
   "id": "/",
   "name": "Daigaku — Your student workspace",
   "short_name": "Daigaku",
-  "description": "A calm, customizable workspace for academics, planning and focused study.",
+  "description": "An organised workspace for academics, planning, focused study and personal progress.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f4f4",
-  "theme_color": "#f4f4f4",
+  "background_color": "#151719",
+  "theme_color": "#151719",
   "orientation": "any",
   "icons": [
     {
