@@ -37,7 +37,7 @@ const sql=migrations.map(name=>read("supabase/migrations/"+name)).join("\n");
 assert.ok(sql.includes("enable row level security") && sql.includes("auth.uid()"),"Workspace tables must be protected with RLS");
 assert.ok(sql.includes("daigaku-private"),"Private file storage bucket is missing");
 const worker=read("sw.js");
-assert.ok(worker.includes("unregister") && worker.includes("caches.delete"),"Legacy service worker must be retired safely");
+assert.ok(worker.includes("caches.delete") && worker.includes("self.clients.claim()") && worker.includes("key!==CACHE_NAME"),"Legacy service-worker caches must be retired safely while the current offline worker remains active");
 const vercel=JSON.parse(read("vercel.json"));
 assert.ok(vercel.headers.some(rule=>rule.source==="/sw.js" && rule.headers.some(h=>h.key==="Cache-Control"&&h.value.includes("no-store"))),"Service worker must not be served from a stale cache");
 console.log("Daigaku migration smoke checks passed.");
