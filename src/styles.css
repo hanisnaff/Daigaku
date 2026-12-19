@@ -1358,3 +1358,19 @@ input,select,textarea{min-width:0}
  .gpa-subject-heading>span{text-align:left}
  .gpa-result-course-meta .button{margin-left:auto}
 }
+
+/* Course cards and planner entry dialogs */
+.course-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin-top:12px}
+.course-detail-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:170px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0;box-shadow:none;transition:none}
+.course-detail-card:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.course-card-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.course-code-label{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.course-detail-card h3{margin:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.course-detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.course-detail-meta>span{display:grid;gap:4px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-raised,var(--surface))}
+.course-detail-meta small{font-size:10px;color:var(--muted)}
+.course-detail-meta b{font-size:13px}
+.course-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.course-status-current{color:var(--text);font-weight:650}.course-status-archived{color:var(--muted)}
+.planner-entry-dialog{width:min(620px,calc(100vw - 28px));max-height:min(88vh,760px);overflow:auto}
+@media(max-width:600px){.course-card-grid{grid-template-columns:1fr}.course-detail-card{min-height:0}.planner-entry-dialog{padding:16px}}
