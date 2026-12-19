@@ -1168,3 +1168,5 @@ input,select,textarea{min-width:0}
  .workspace-content .confirm-dialog{width:100%;max-width:480px;max-height:calc(100svh - 28px);overflow:auto}
 }
 @media(max-width:380px){.overview-stats,.stats-row,.insight-grid{grid-template-columns:minmax(0,1fr)}.workspace-content{padding-inline:12px}.welcome-copy{max-width:82%}.welcome-copy h2{font-size:24px}}
+
+.habit-schedule{display:grid;gap:9px;min-width:0}.habit-day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.habit-day-picker label{display:grid;place-items:center;gap:5px;min-height:48px;padding:7px 3px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer}.habit-day-picker label.is-selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong)}.habit-day-picker input{accent-color:var(--accent);margin:0}.habit-schedule>small{font-size:10px}@media(max-width:520px){.habit-day-picker{grid-template-columns:repeat(4,minmax(0,1fr))}.habit-day-picker label{min-height:44px}}
