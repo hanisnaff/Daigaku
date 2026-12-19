@@ -1246,3 +1246,13 @@ input,select,textarea{min-width:0}
 .overview-page>.upcoming-panel{margin:0}
 .overview-page>.empty-state-note{margin:0;padding:0 0 5px}
 @media(max-width:680px){.overview-page{gap:14px}.overview-page>.today-panel-compact{padding:13px 14px}.overview-page>.today-panel-compact>.muted{font-size:11px;line-height:1.45}}
+
+
+/* Disable motion throughout Daigaku for a simpler, faster interface. */
+:root *, :root *::before, :root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+.workspace-content .scroll-reveal,.workspace-content .scroll-reveal.is-revealed{opacity:1!important;transform:none!important;will-change:auto!important;}
+.splash-screen{animation:none!important;opacity:1;visibility:visible;}
+.splash-mark,.splash-word{animation:none!important;opacity:1!important;transform:none!important;}
+.loading-skeleton,.skeleton{animation:none!important;background:var(--surface-2)!important;background-image:none!important;}
+.loading-spinner,.spinner,.boot-screen:after{animation:none!important;}
+.workspace-loading-bar.is-loading:before{animation:none!important;transform:none!important;width:100%;}
