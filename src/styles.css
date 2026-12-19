@@ -1198,3 +1198,10 @@ input,select,textarea{min-width:0}
 .semester-order-actions .icon-button{min-width:30px;min-height:30px}
 .course-search-hint{font-size:11px;margin:7px 0 10px}
 @media(max-width:680px){.today-panel-compact{max-height:390px}.today-panel-compact .record-list{max-height:185px}.semester-order-actions{width:100%;flex-wrap:wrap}.semester-record-copy{flex:1 1 100%}}
+
+
+/* Reveal workspace content progressively as each section enters the viewport. */
+.workspace-content .scroll-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+.workspace-content .scroll-reveal.is-revealed{opacity:1;transform:translate3d(0,0,0);will-change:auto}
+.workspace-content .scroll-reveal .record-row{transition:background-color .18s ease,border-color .18s ease}
+@media(prefers-reduced-motion:reduce){.workspace-content .scroll-reveal,.workspace-content .scroll-reveal.is-revealed{opacity:1;transform:none;transition:none;will-change:auto}}
