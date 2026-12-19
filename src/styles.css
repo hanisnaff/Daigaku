@@ -1205,3 +1205,30 @@ input,select,textarea{min-width:0}
 .workspace-content .scroll-reveal.is-revealed{opacity:1;transform:translate3d(0,0,0);will-change:auto}
 .workspace-content .scroll-reveal .record-row{transition:background-color .18s ease,border-color .18s ease}
 @media(prefers-reduced-motion:reduce){.workspace-content .scroll-reveal,.workspace-content .scroll-reveal.is-revealed{opacity:1;transform:none;transition:none;will-change:auto}}
+
+
+/* Compact overview layout and focused semester picker. */
+.overview-semester-trigger{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-width:185px;min-height:52px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}
+.overview-semester-trigger:disabled{opacity:.6;cursor:not-allowed}
+.overview-semester-trigger .semester-trigger-label{grid-column:1;color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.12em}
+.overview-semester-trigger b{grid-column:1;font-size:12px;line-height:1.3}
+.overview-semester-trigger>svg{grid-column:2;grid-row:1/3;color:var(--muted)}
+.semester-picker-backdrop{z-index:1100}
+.semester-picker-dialog{width:min(100%,440px);max-height:min(80svh,620px);overflow:auto;padding:25px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px #0004}
+.semester-picker-dialog h2{margin:8px 0;font:700 21px Manrope,sans-serif;color:var(--text)}
+.semester-picker-dialog>p{margin:0 0 18px;color:var(--muted);font-size:11px;line-height:1.7}
+.semester-picker-options{display:grid;gap:7px}
+.semester-picker-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer}
+.semester-picker-option span:first-child{font-size:12px;font-weight:700}
+.semester-picker-option span:last-child,.semester-picker-option b{font-size:10px;color:var(--muted)}
+.semester-picker-option.is-active{border-color:var(--strong);background:var(--active)}
+.semester-picker-dialog .dialog-actions{margin-top:18px}
+.today-panel-compact{position:relative;isolation:isolate;contain:layout paint;max-height:none;overflow:visible;padding:16px 18px}
+.today-panel-compact .panel-heading{margin-bottom:8px;padding-bottom:10px}
+.today-panel-compact>.muted{margin:8px 0 0;font-size:12px;line-height:1.55}
+.today-panel-compact .record-list{max-height:160px;overflow:auto}
+.today-panel-compact .record-row{padding-block:7px}
+.nav-entry{position:relative}
+.nav-drag-handle{touch-action:none;cursor:grab}
+.nav-drag-handle:active{cursor:grabbing}
+@media(max-width:680px){.overview-semester-trigger{width:100%;min-width:0}.semester-picker-dialog{padding:20px}.today-panel-compact{max-height:none;padding:14px 15px}.today-panel-compact .record-list{max-height:150px}}
