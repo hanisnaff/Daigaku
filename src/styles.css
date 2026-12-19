@@ -1321,3 +1321,40 @@ input,select,textarea{min-width:0}
 .academic-entry-dialog .course-modal-heading h2{margin:0;font:700 20px Manrope,sans-serif}
 .academic-entry-dialog .stack-form{display:grid;gap:12px}
 @media(max-width:680px){.academic-entry-dialog{padding:17px}.assignment-dialog-backdrop{padding:12px}}
+
+
+/* Consistent Daigaku D mark across navigation, auth and marketing. */
+.brand-mark{display:inline-grid;place-items:center;flex:0 0 auto}
+.brand-mark .daigaku-symbol{display:block;width:100%;height:100%;max-width:30px;max-height:30px}
+.auth-brand .brand-mark,.footer-brand .brand-mark,.marketing-nav .brand-mark{width:34px;height:34px}
+.preview-top .brand-mark{width:20px;height:20px;vertical-align:middle}
+/* GPA semester picker */
+.gpa-semester-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-width:460px;margin:0 0 20px}
+.gpa-semester-picker .field-label{margin:0;font-size:12px;font-weight:700}
+.gpa-semester-select-wrap{position:relative;width:100%}
+.gpa-semester-select-wrap select{display:block;width:100%;min-width:0;min-height:48px;padding:0 42px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text);font:600 14px Manrope,sans-serif;appearance:none}
+.gpa-semester-select-wrap:after{content:"";position:absolute;right:17px;top:19px;width:8px;height:8px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+.gpa-semester-picker>small{font-size:11px}
+.gpa-course-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gpa-subject{display:grid;gap:10px}
+.gpa-subject-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gpa-subject-heading>b{min-width:0;overflow-wrap:anywhere}
+.gpa-subject-heading>span{text-align:right;flex:0 1 auto}
+.gpa-result-course-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gpa-result-course-meta .button{margin-left:auto}
+.course-record{display:flex;align-items:center;gap:14px;min-height:82px;padding:15px 16px}
+.subject-record-main{flex:1 1 auto;min-width:0;display:grid;gap:6px}
+.subject-record-main>b{font-size:14px;line-height:1.35}
+.subject-record-main>small{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.course-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 42px;margin-left:auto}
+.course-edit-action{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.course-edit-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.course-delete-in-edit{margin-right:auto}
+@media(max-width:600px){
+ .course-record{gap:8px;padding:13px 11px}
+ .course-actions{flex-basis:38px}
+ .gpa-semester-picker{max-width:none}
+ .gpa-subject-heading{display:grid;gap:5px}
+ .gpa-subject-heading>span{text-align:left}
+ .gpa-result-course-meta .button{margin-left:auto}
+}
