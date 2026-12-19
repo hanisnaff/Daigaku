@@ -875,3 +875,41 @@
 .avatar-shape-controls .setting-choice{display:flex;gap:7px;flex-wrap:wrap}
 :root[data-theme="dark"] .avatar-adjustment-stage{background:var(--surface);border-color:var(--line)}
 @media(max-width:620px){.avatar-adjustment-stage{gap:14px}.avatar-adjustment-preview{width:112px;height:112px;flex-basis:112px}.avatar-shape-controls{min-width:0;flex:1 1 160px}}
+
+
+/* Mobile layout at common Android browser widths (including tablet-style 690px viewports). */
+@media(max-width:760px){
+ .workspace-main{margin-left:0;min-width:0}
+ .sidebar{width:min(285px,84vw);transform:translateX(-102%);z-index:6}
+ .sidebar.sidebar-open{transform:translateX(0)}
+ .mobile-menu{display:grid;gap:4px;width:35px;height:35px;align-content:center;justify-items:center;border:0;border-radius:8px;background:transparent}
+ .mobile-menu span{width:17px;height:1.5px;background:var(--text)}
+ .sidebar-scrim{display:block;position:fixed;inset:0;z-index:5;border:0;background:#0007}
+ .workspace-topbar{height:60px;padding:0 13px}
+ .workspace-content{padding:26px 16px 46px}
+ .breadcrumb{margin-right:auto;margin-left:10px;min-width:0}
+ .breadcrumb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .page-heading{display:block}
+ .page-heading h1{font-size:clamp(25px,6vw,31px);line-height:1.18;overflow-wrap:anywhere}
+ .page-heading p,.data-panel p,.setting-row small,.record-row small{overflow-wrap:anywhere;line-height:1.65}
+ .overview-heading-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+ .overview-semester-picker{min-width:0}
+ .overview-heading-actions>.button{width:100%}
+ .start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .start-card{min-width:0}
+ .settings-card .setting-row{align-items:stretch;flex-direction:column;gap:9px}
+ .settings-card .setting-row>div:last-child,.settings-card .setting-row>input,.settings-card .setting-row>select{width:100%;max-width:none}
+ .setting-inline-action{justify-content:flex-start;flex-wrap:wrap}
+ .dialog-actions{display:grid;grid-template-columns:1fr}
+ .dialog-actions .button{width:100%;justify-content:center}
+}
+@media(max-width:430px){
+ .start-grid{grid-template-columns:1fr}
+ .workspace-content{padding-inline:13px}
+ .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .overview-stats .stat-card{min-width:0}
+ .form-actions{flex-wrap:wrap}
+ .form-actions>.button,.form-actions>label.button{max-width:100%}
+}
+.account-danger-zone{border-color:color-mix(in srgb,#b64d4d 35%,var(--line))}
+.account-danger-zone .panel-heading svg{color:#b64d4d}
