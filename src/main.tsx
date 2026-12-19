@@ -23,7 +23,7 @@ async function writeOfflineCache(value:unknown):Promise<void>{
 }
 async function boot(){
  if(window.location.hostname.endsWith(".")){const canonicalUrl=new URL(window.location.href);canonicalUrl.hostname=canonicalUrl.hostname.slice(0,-1);window.location.replace(canonicalUrl.toString());return;}
- const queryClient=new QueryClient({defaultOptions:{queries:{staleTime:30000,retry:count=>navigator.onLine&&count<1,refetchOnWindowFocus:false},mutations:{retry:0}}});
+ const queryClient=new QueryClient({defaultOptions:{queries:{staleTime:120000,gcTime:600000,retry:0,refetchOnWindowFocus:false,refetchOnReconnect:true},mutations:{retry:0}}});
  const cached=await readOfflineCache();
  if(cached)hydrate(queryClient,cached as ReturnType<typeof dehydrate>);
  queryClient.getQueryCache().subscribe(()=>{void writeOfflineCache(dehydrate(queryClient));});
