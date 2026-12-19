@@ -1143,3 +1143,28 @@ input,select,textarea{min-width:0}
  .workspace-content .profile-save-actions{display:flex;flex-direction:column;align-items:stretch}
  .workspace-content .profile-save-actions>.button{width:100%}
 }
+
+:root{--purple:#7562a8;--purple-soft:#eeeaf6;--blue:#547da1;--blue-soft:#eaf0f6;--orange:#a76f42;--orange-soft:#f5eee7;--rose:#a15f68;--rose-soft:#f5eaec}
+:root[data-theme="dark"]{--purple:#b9a8e8;--purple-soft:#332c42;--blue:#a8c5e3;--blue-soft:#283746;--orange:#dfb18a;--orange-soft:#3c3027;--rose:#dda3ac;--rose-soft:#3d292e}
+.start-card:nth-child(1) .start-icon,.start-card:nth-child(2) .start-icon{background:var(--accent-soft);color:var(--accent-strong)}
+.start-card:nth-child(3) .start-icon,.start-card:nth-child(4) .start-icon,.start-card:nth-child(5) .start-icon{background:var(--blue-soft);color:var(--blue)}
+.start-card:nth-child(6) .start-icon,.start-card:nth-child(7) .start-icon{background:var(--orange-soft);color:var(--orange)}
+.start-card:nth-child(8) .start-icon,.start-card:nth-child(9) .start-icon{background:var(--purple-soft);color:var(--purple)}
+.start-card:nth-child(10) .start-icon,.start-card:nth-child(11) .start-icon{background:var(--rose-soft);color:var(--rose)}
+.start-card:nth-child(12) .start-icon,.start-card:nth-child(13) .start-icon{background:var(--accent-soft);color:var(--accent-strong)}
+.resource-icon,.insight-icon{background:var(--blue-soft);color:var(--blue)}
+.tour-step-number{background:var(--accent-soft);color:var(--accent-strong)}
+.small-action:hover{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.count-pill{background:var(--info-soft);color:var(--info)}
+:root[data-theme="dark"] .count-pill{color:var(--info)}
+@media(max-width:680px){
+ .stats-row,.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feature-columns{grid-template-columns:minmax(0,1fr)}
+ .workspace-content .data-panel,.workspace-content .settings-card{width:100%;max-width:100%}
+ .workspace-content .inline-form,.workspace-content .planner-form{align-items:stretch}
+ .workspace-content .inline-form input,.workspace-content .planner-form input,.workspace-content .planner-form select{width:100%;flex:1 1 100%}
+ .workspace-content .record-row .small-action{max-width:100%;white-space:normal}
+ .workspace-content .dialog-backdrop{padding:14px}
+ .workspace-content .confirm-dialog{width:100%;max-width:480px;max-height:calc(100svh - 28px);overflow:auto}
+}
+@media(max-width:380px){.overview-stats,.stats-row,.insight-grid{grid-template-columns:minmax(0,1fr)}.workspace-content{padding-inline:12px}.welcome-copy{max-width:82%}.welcome-copy h2{font-size:24px}}
