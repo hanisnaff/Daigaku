@@ -1,5 +1,5 @@
 import {useMemo,useState} from "react";
-import {ChevronDown,Mail,Search} from "lucide-react";
+import {ChevronDown,CircleHelp,Mail,Search} from "lucide-react";
 const topics=[
  {category:"Account & sign-in",q:"I cannot sign in to Daigaku.",a:"Check that you are using the same email or Google account you registered with. If you use a password, check the spelling and use the password reset flow if available. If Google sign-in returns an error, try again in a normal browser tab and check that cookies are enabled."},
  {category:"Account & sign-in",q:"How do I change my email or profile details?",a:"Open your profile menu at the bottom of the sidebar, then choose Profile. You can update your display name, username and request an email change. Email changes require verification."},
