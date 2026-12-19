@@ -913,3 +913,6 @@
 }
 .account-danger-zone{border-color:color-mix(in srgb,#b64d4d 35%,var(--line))}
 .account-danger-zone .panel-heading svg{color:#b64d4d}
+
+.offline-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.55}
+.offline-status b{color:var(--text)}
