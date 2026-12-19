@@ -24,18 +24,7 @@ export default function App(){
   localStorage.setItem("daigaku.theme",theme);
  },[theme]);
 
- useEffect(()=>{
-  if("serviceWorker" in navigator){
-   navigator.serviceWorker.getRegistrations()
-    .then(registrations=>Promise.all(registrations.map(registration=>registration.unregister())))
-    .catch(()=>{});
-  }
-  if("caches" in window){
-   caches.keys()
-    .then(keys=>Promise.all(keys.filter(key=>key.startsWith("daigaku-shell-")).map(key=>caches.delete(key))))
-    .catch(()=>{});
-  }
- },[]);
+
 
  useEffect(()=>{
   if(!supabase)return;
