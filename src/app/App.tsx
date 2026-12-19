@@ -10,7 +10,7 @@ import {ConfirmProvider} from "../components/ConfirmProvider";
 
 export default function App(){
  const queryClient=useQueryClient();
- const currentUserId=useRef<string|null>(null);
+ const currentUserId=useRef<string|null>(localStorage.getItem("daigaku.cacheUser"));
  const [session,setSession]=useState<Session|null>(null);
  const [loading,setLoading]=useState(supabaseConfigured);
  const [theme,setTheme]=useState<"light"|"dark">(()=>localStorage.getItem("daigaku.theme")==="dark"?"dark":"light");
@@ -34,6 +34,7 @@ export default function App(){
     const nextUserId=data.session?.user.id??null;
     if(currentUserId.current!==nextUserId)queryClient.clear();
     currentUserId.current=nextUserId;
+    if(nextUserId)localStorage.setItem("daigaku.cacheUser",nextUserId);else localStorage.removeItem("daigaku.cacheUser");
     setSession(data.session);setLoading(false);
    }
   });
@@ -43,6 +44,7 @@ export default function App(){
     // Never let cached records from one signed-in account render for another.
     queryClient.clear();
     currentUserId.current=nextUserId;
+    if(nextUserId)localStorage.setItem("daigaku.cacheUser",nextUserId);else localStorage.removeItem("daigaku.cacheUser");
    }
    setSession(next);setLoading(false);
   });
