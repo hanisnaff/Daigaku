@@ -21,12 +21,9 @@ async function readOfflineCache():Promise<unknown|null>{
 async function writeOfflineCache(value:unknown):Promise<void>{
  try{const db=await openCacheDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE_NAME,"readwrite");tx.objectStore(STORE_NAME).put(value,"workspace");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}catch{/* Offline cache is best-effort; cloud data remains authoritative. */}
 }
-async function clearOfflineCache():Promise<void>{
- try{const db=await openCacheDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE_NAME,"readwrite");tx.objectStore(STORE_NAME).clear();tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}catch{}
-}
 async function boot(){
  if(window.location.hostname.endsWith(".")){const canonicalUrl=new URL(window.location.href);canonicalUrl.hostname=canonicalUrl.hostname.slice(0,-1);window.location.replace(canonicalUrl.toString());return;}
- const queryClient=new QueryClient({defaultOptions:{queries:{staleTime:30000,retry:(count,error)=>navigator.onLine&&count<1,refetchOnWindowFocus:false},mutations:{retry:0}}});
+ const queryClient=new QueryClient({defaultOptions:{queries:{staleTime:30000,retry:count=>navigator.onLine&&count<1,refetchOnWindowFocus:false},mutations:{retry:0}}});
  const cached=await readOfflineCache();
  if(cached)hydrate(queryClient,cached as ReturnType<typeof dehydrate>);
  queryClient.getQueryCache().subscribe(()=>{void writeOfflineCache(dehydrate(queryClient));});
