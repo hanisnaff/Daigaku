@@ -14,7 +14,7 @@ export function StudyPage({session}:{session:Session}){
  const [title,setTitle]=useState("");const [url,setUrl]=useState("");const [notes,setNotes]=useState("");const [file,setFile]=useState<File|null>(null);const [resourceSubject,setResourceSubject]=useState("");
  const [minutes,setMinutes]=useState("25");const [sessionNote,setSessionNote]=useState("");const [sessionSubject,setSessionSubject]=useState("");
  const [editingSession,setEditingSession]=useState<StudySession|null>(null);const [editMinutes,setEditMinutes]=useState("25");const [editNote,setEditNote]=useState("");const [editStartedAt,setEditStartedAt]=useState("");const [editSubject,setEditSubject]=useState("");
- const [notice,setNotice]=useState("");const [resourceDialogOpen,setResourceDialogOpen]=useState(false);const [sessionDialogOpen,setSessionDialogOpen]=useState(false);const [pendingDelete,setPendingDelete]=useState<Resource|null>(null);
+ const [notice,setNotice]=useState("");const [resourceDialogOpen,setResourceDialogOpen]=useState(false);const [pendingDelete,setPendingDelete]=useState<Resource|null>(null);
  const workspace=useQuery({queryKey:["workspace-id",userId],queryFn:()=>getWorkspaceId(userId)});
  const semesters=useQuery({queryKey:["study-semesters",userId],enabled:!!workspace.data,queryFn:async()=>{const {data,error}=await (requireSupabase() as any).from("semesters").select("id,name,is_active,is_archived").eq("user_id",userId).eq("workspace_id",workspace.data!);if(error)throw error;return data as {id:string;name:string;is_active:boolean;is_archived:boolean}[];}});
  const activeSemester=semesters.data?.find(s=>s.is_active&&!s.is_archived);
