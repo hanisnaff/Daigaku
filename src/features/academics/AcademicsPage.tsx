@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {Plus,GraduationCap,BookOpen,Trash2,Check,Pencil,GripVertical,CalendarCheck,Search,X} from "lucide-react";
+import {Plus,GraduationCap,BookOpen,Trash2,Pencil,GripVertical,CalendarCheck,Search,X} from "lucide-react";
 import type {Session} from "@supabase/supabase-js";
 import {getWorkspaceId,requireSupabase,formatDbError,localDateString} from "../../lib/workspace";
 import {normalizeGradeScale} from "../../lib/gradeScale";
