@@ -1,0 +1,30 @@
+import {ArrowLeft} from "lucide-react";
+import {Link} from "react-router-dom";
+
+export function LegalPage({type}:{type:"terms"|"privacy"}){
+ const privacy=type==="privacy";
+ return <main className="legal-shell">
+  <header className="legal-nav"><Link className="brand" to="/"><span className="brand-mark">D</span>Daigaku</Link><Link className="back-link" to="/"><ArrowLeft size={15}/> Back to home</Link></header>
+  <article className="legal-document">
+   <div className="section-kicker">DAIGAKU · {privacy?"PRIVACY":"LEGAL"}</div><h1>{privacy?"Privacy Policy":"Terms of Use"}</h1><p className="legal-updated">Last updated: 20 December 2026</p>
+   {privacy?<><p>This policy explains how Daigaku handles information when you use its student workspace. Daigaku is a personal productivity and academic organisation tool, not an official university portal.</p>
+   <h2>1. Information you provide</h2><p>We process account details such as your email and authentication identity, and information you choose to add: semesters, courses, grades, attendance, assignments, timetable entries, notes, study resources, flashcards, habits and workspace records. Uploaded files are stored in private cloud storage.</p>
+   <h2>2. How information is used</h2><p>Information is used to authenticate you, provide and maintain workspace features, synchronise records, secure the service, respond to support requests and troubleshoot reliability issues. Basic Google sign-in does not require access to Gmail, Drive or contacts.</p>
+   <h2>3. Storage and security</h2><p>Workspace records use Supabase infrastructure with account-based access controls. Some application files and previously loaded workspace data may be cached on your device for faster loading and limited offline viewing. Anyone with access to an unlocked device or browser profile may be able to access locally cached information. Sign out on shared devices and keep your device secure.</p>
+   <h2>4. Service providers and sharing</h2><p>Third-party infrastructure providers support hosting, authentication, database and file storage. They process information to operate the service. Daigaku does not sell personal information. Information may be disclosed where required by law or to protect the service and its users.</p>
+   <h2>5. Retention and deletion</h2><p>Your information is retained while your account is active unless you remove it or retention is required for legitimate operational or legal reasons. You can export available workspace records and request permanent deletion in Settings. Operational backups or security logs may persist for a limited period where technically necessary or legally required.</p>
+   <h2>6. Your choices</h2><p>You can review and update workspace information, export a copy, sign out and request account deletion. Contact us with privacy questions or requests.</p>
+   <h2>7. Eligibility</h2><p>Daigaku is intended for users aged 18 or older. Do not submit another person's information unless you have permission and a lawful basis.</p>
+   <h2>8. Changes</h2><p>We may update this policy as the service changes. The latest version and update date will be published here.</p></>:<><p>By creating an account or signing in to Daigaku, you agree to these Terms of Use and the Privacy Policy. If you do not agree, do not create an account or use the service.</p>
+   <h2>1. The service</h2><p>Daigaku provides tools to organise student life, including academic records, attendance, timetables, planning, study resources, flashcards, focus sessions, trackers and progress summaries. Features may change or be discontinued as the service develops.</p>
+   <h2>2. Your account</h2><p>You are responsible for keeping your sign-in credentials and device secure and for activity carried out through your account. Provide accurate account information and tell us if you believe your account has been accessed without permission. Do not share your account.</p>
+   <h2>3. Your content</h2><p>You remain responsible for the information and files you add. Keep your own backup of important academic records. Do not upload unlawful, harmful, infringing or sensitive information about others without a lawful basis.</p>
+   <h2>4. Acceptable use</h2><p>You must not bypass access controls, access another user's workspace, interfere with the service, introduce malicious code, abuse the service or use Daigaku for unlawful purposes.</p>
+   <h2>5. Academic information</h2><p>Daigaku is an organisational aid, not an official university portal. Calculations, reminders and summaries may contain errors. Verify grades, attendance calculations, deadlines and academic decisions against official sources.</p>
+   <h2>6. Availability</h2><p>We aim to keep Daigaku reliable but do not guarantee uninterrupted access or permanent availability of any feature. Maintenance, outages, connectivity issues or third-party changes may affect access. Offline access may be limited and may not include every feature.</p>
+   <h2>7. Suspension and deletion</h2><p>You may stop using Daigaku and request account deletion through Settings. We may restrict access where reasonably necessary to protect users, the service or comply with law. Deletion may not immediately remove information from disaster-recovery backups or security logs.</p>
+   <h2>8. Disclaimer</h2><p>Daigaku is provided on an “as available” basis to the extent permitted by law. Daigaku is not responsible for indirect loss, missed academic deadlines or decisions made solely on the basis of information displayed by the service. Rights that cannot legally be excluded are not limited.</p>
+   <h2>9. Updates and contact</h2><p>We may update these Terms and publish the revised version here. Questions can be sent to <a href="mailto:hiteshjogeshwari08@gmail.com">hiteshjogeshwari08@gmail.com</a>.</p></>}
+  </article><footer className="legal-footer"><Link to="/terms">Terms of Use</Link><Link to="/privacy">Privacy Policy</Link><a href="mailto:hiteshjogeshwari08@gmail.com">hiteshjogeshwari08@gmail.com</a></footer>
+ </main>;
+}
