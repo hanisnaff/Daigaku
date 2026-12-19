@@ -25,7 +25,28 @@ export function Workspace({session,theme,onThemeChange}:Props){
  const [isOnline,setIsOnline]=useState(()=>navigator.onLine);
  useEffect(()=>{const online=()=>setIsOnline(true);const offline=()=>setIsOnline(false);window.addEventListener("online",online);window.addEventListener("offline",offline);return()=>{window.removeEventListener("online",online);window.removeEventListener("offline",offline);};},[]);
  const pendingQueries=useIsFetching();
- const location=useLocation();const currentPath=location.pathname.replace(/\/+$/,"")||"/";const currentPage=navItems.find(item=>item.to===currentPath)?.label??({"/workspace":"Overview","/workspace/settings":"Settings & customization","/workspace/settings/profile":"Profile","/workspace/reminders":"Reminders","/workspace/search":"Search","/workspace/help":"Help & support"}[currentPath]??"Overview");
+ const location=useLocation();
+ useEffect(()=>{
+  const root=document.querySelector(".workspace-content");
+  if(!root)return;
+  const selector=".feature-page > .page-heading, .feature-page > .stats-row, .feature-page > .data-panel, .feature-page > .feature-columns, .feature-page > .form-actions, .feature-page > .calendar-grid, .feature-page > .planner-grid, .feature-page > .insights-grid, .feature-page > .record-list, .feature-page > .feature-columns > .data-panel, .feature-page > .data-panel .record-row";
+  if(!("IntersectionObserver" in window)){
+   root.querySelectorAll(selector).forEach(node=>node.classList.add("scroll-reveal","is-revealed"));
+   return;
+  }
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add("is-revealed");observer.unobserve(entry.target);}
+   });
+  },{threshold:0.08,rootMargin:"0px 0px -36px 0px"});
+  const scan=()=>root.querySelectorAll(selector).forEach(node=>{
+   if(!node.classList.contains("scroll-reveal")){node.classList.add("scroll-reveal");observer.observe(node);}
+  });
+  scan();
+  const mutations=new MutationObserver(scan);
+  mutations.observe(root,{childList:true,subtree:true});
+  return()=>{mutations.disconnect();observer.disconnect();};
+ },[location.pathname]);const currentPath=location.pathname.replace(/\/+$/,"")||"/";const currentPage=navItems.find(item=>item.to===currentPath)?.label??({"/workspace":"Overview","/workspace/settings":"Settings & customization","/workspace/settings/profile":"Profile","/workspace/reminders":"Reminders","/workspace/search":"Search","/workspace/help":"Help & support"}[currentPath]??"Overview");
  const [sidebarOpen,setSidebarOpen]=useState(false); const [pinnedNav,setPinnedNav]=useState<string[]>(()=>JSON.parse(localStorage.getItem("daigaku.pinnedNav."+session.user.id)||"[]"));const [navOrder,setNavOrder]=useState<string[]>(()=>JSON.parse(localStorage.getItem("daigaku.navOrder."+session.user.id)||"[]"));const [collapsedGroups,setCollapsedGroups]=useState<string[]>(()=>JSON.parse(localStorage.getItem("daigaku.collapsedNav."+session.user.id)||"[]"));const [dragNavPath,setDragNavPath]=useState<string|null>(null);
  useEffect(()=>{localStorage.setItem("daigaku.pinnedNav."+session.user.id,JSON.stringify(pinnedNav));},[pinnedNav,session.user.id]);useEffect(()=>{localStorage.setItem("daigaku.navOrder."+session.user.id,JSON.stringify(navOrder));},[navOrder,session.user.id]);useEffect(()=>{localStorage.setItem("daigaku.collapsedNav."+session.user.id,JSON.stringify(collapsedGroups));},[collapsedGroups,session.user.id]);
  const orderedItems=[...navItems].sort((a,b)=>{const ai=navOrder.indexOf(a.to),bi=navOrder.indexOf(b.to);return (ai<0?999:ai)-(bi<0?999:bi);});const itemByPath=new Map(navItems.map(item=>[item.to,item]));const togglePin=(path:string)=>setPinnedNav(v=>v.includes(path)?v.filter(x=>x!==path):[...v,path]);const reorderNav=(target:string)=>{if(!dragNavPath||dragNavPath===target)return;const items=[...orderedItems];const from=items.findIndex(x=>x.to===dragNavPath),to=items.findIndex(x=>x.to===target);if(from<0||to<0)return;const [moved]=items.splice(from,1);items.splice(to,0,moved);setNavOrder(items.map(x=>x.to));setDragNavPath(null);};
