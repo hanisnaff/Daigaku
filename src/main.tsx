@@ -27,7 +27,7 @@ async function boot(){
  const cached=await readOfflineCache();
  if(cached)hydrate(queryClient,cached as ReturnType<typeof dehydrate>);
  queryClient.getQueryCache().subscribe(()=>{void writeOfflineCache(dehydrate(queryClient));});
- if("serviceWorker" in navigator){window.addEventListener("load",()=>{void navigator.serviceWorker.register("/sw.js").catch(()=>{});},{once:true});}
+ if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",()=>window.location.reload(),{once:true});void navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{});}
  ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><QueryClientProvider client={queryClient}><BrowserRouter><App/></BrowserRouter></QueryClientProvider></React.StrictMode>);
 }
 void boot();
